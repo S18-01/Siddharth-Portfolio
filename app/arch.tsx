@@ -26,6 +26,13 @@ const flows: Record<string, Stage[]> = {
     { t: 'Findings', d: 'DynamoDB' },
     { t: 'Hardened deploys', d: 'EKS · ECS · Fargate · CodeDeploy blue-green' },
   ],
+  'ZeroTrust-AuthGuard': [
+    { t: 'Authentication', d: 'Local Keycloak · OIDC PKCE · MFA / WebAuthn' },
+    { t: 'API authorization', d: 'JWT validation · five RBAC roles' },
+    { t: 'Evidence & fraud', d: 'Synthetic signals · Isolation Forest' },
+    { t: 'Risk decision', d: 'Policy adjudication · advisory investigation' },
+    { t: 'Analytics', d: 'Local PostgreSQL · Next.js · isolated public demo' },
+  ],
   'Cyber Incident Classification': [
     { t: 'Incident data', d: 'Cybersecurity incident datasets' },
     { t: 'Preprocessing', d: 'Cleaning · EDA' },

@@ -264,7 +264,7 @@ const cmds: Record<string, { out: string[]; cards?: string[] }> = {
   help: { out: ['Commands: whoami · skills · projects · experience · hire · resume · clear'] },
   whoami: { out: ['Siddharth Muragundla · Security Engineer', 'M.Eng Cybersecurity, University of Maryland · open to relocation'], cards: ['Security Engineer', 'Maryland, USA', 'Open to relocation'] },
   skills: { out: ['offense: burp metasploit nmap nessus', 'defense: splunk elk mitre-att&ck ir', 'cloud: aws eks kubernetes terraform'], cards: ['Burp Suite', 'Splunk', 'Kubernetes', 'AWS', 'Python'] },
-  projects: { out: ['KubeShield Enterprise · RedForge X · AWS Cloud Security & Infrastructure · Cyber Incident Classification'], cards: ['KubeShield', 'RedForge X', 'AWS Security', 'ML Incidents'] },
+  projects: { out: ['KubeShield Enterprise · RedForge X · AWS Cloud Security & Infrastructure · Cyber Incident Classification · ZeroTrust-AuthGuard'], cards: ['KubeShield', 'RedForge X', 'AWS Security', 'ML Incidents', 'AuthGuard'] },
   experience: { out: ['Security Engineer · Cognizant · 2 yrs', 'Cybersecurity Intern · Nestack', 'Research Assistant · GNITC'], cards: ['Cognizant', 'Nestack', 'Research'] },
 };
 export function TermInput({ onHire, onResume }: { onHire: () => void; onResume: () => void }) {

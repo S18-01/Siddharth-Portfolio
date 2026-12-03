@@ -88,6 +88,10 @@ const projects = [
     overview: 'Machine learning applied to security operations: a model that learns from historical incident data to classify new incidents and surface emerging threat patterns.',
     highlights: [['ML', 'classification model'], ['EDA', 'on incident datasets'], ['Risk', 'prioritization support']],
     security: ['Data preprocessing', 'Feature engineering', 'Threat classification', 'Risk assessment', 'Incident prioritization'] },
+  { number: '05', tag: 'Identity security / Zero Trust', title: 'ZeroTrust-AuthGuard', points: ['Engineered a local enterprise identity security lab integrating SSO, MFA, FIDO2/WebAuthn, OAuth 2.0 PKCE, OIDC and JWT-based RBAC across five roles.', 'Developed an Isolation Forest fraud detection engine using 2,000 synthetic training samples and eight behavioral features; evaluated 257 synthetic security assessments.', 'Passed 25 automated tests and seven live authentication checks; deployed a public interactive synthetic demo with Vercel and GitHub integration.'], stack: ['Keycloak', 'FastAPI', 'Python', 'Next.js', 'PostgreSQL', 'Scikit-learn', 'Docker', 'Terraform', 'Kubernetes'], live: 'https://zerotrust-authguard.vercel.app', repo: 'https://github.com/S18-01/ZeroTrust-AuthGuard',
+    overview: 'An enterprise identity security lab combining adaptive authentication, synthetic identity assurance, fraud detection and advisory risk decisions. The public demo runs isolated browser simulations; live authentication and the Python ML engine run locally.',
+    highlights: [['257', 'synthetic assessments'], ['2,000', 'synthetic ML training samples'], ['25', 'automated tests passed'], ['7/7', 'live authentication checks']],
+    security: ['IAM & SSO', 'MFA & WebAuthn', 'OAuth 2.0 PKCE / OIDC', 'JWT validation & RBAC', 'Synthetic identity assurance', 'Behavioral anomaly detection', 'Advisory risk adjudication'] },
 ];
 
 const experience = [
@@ -561,7 +565,7 @@ const intents: [RegExp, string][] = [
   [/\b(relocat|move|located|location|where|based|state|city)\w*/i, 'location'],
   [/\b(available|availability|start|join|notice|graduat|when can)\w*/i, 'availability'],
   [/\b(cert|ecppt|security\+|comptia|google)\w*/i, 'certs'],
-  [/\b(project|github|built|build|kubeshield|redforge|portfolio work)\w*/i, 'projects'],
+  [/\b(project|github|built|build|kubeshield|redforge|zerotrust|authguard|portfolio work)\w*/i, 'projects'],
   [/\b(experience|work|job|cognizant|nestack|years|background|role)\w*/i, 'experience'],
   [/\b(skill|stack|tool|tech|know|splunk|aws|python|pentest|soc|cloud|ml|machine)\w*/i, 'skills'],
   [/\b(contact|email|mail|linkedin|reach)\b/i, 'contact'],
