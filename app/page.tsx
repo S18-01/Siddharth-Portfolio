@@ -92,6 +92,11 @@ const projects = [
     overview: 'An enterprise identity security lab combining adaptive authentication, synthetic identity assurance, fraud detection and advisory risk decisions. The public demo runs isolated browser simulations; live authentication and the Python ML engine run locally.',
     highlights: [['257', 'synthetic assessments'], ['2,000', 'synthetic ML training samples'], ['25', 'automated tests passed'], ['7/7', 'live authentication checks']],
     security: ['IAM & SSO', 'MFA & WebAuthn', 'OAuth 2.0 PKCE / OIDC', 'JWT validation & RBAC', 'Synthetic identity assurance', 'Behavioral anomaly detection', 'Advisory risk adjudication'] },
+  { number: '06', tag: 'AI security / Agentic red teaming', title: 'Adversarial Nexus', points: ['Engineered a LangGraph multi-agent research, emulation and detection workflow with MITRE ATT&CK/ATLAS mapping and Isolation Forest anomaly detection; detected 4/4 predefined synthetic scenarios in the deployed service.', 'Benchmarked rule-based detection across 16 labeled synthetic cases, achieving 75% accuracy and 77.78% F1; recorded 6/6 local Llama 3.2 policy classification tests.', 'Deployed an interactive security intelligence dashboard with FastAPI and SQLite analytics; passed 16 local automated tests and zero medium/high Bandit findings.'], stack: ['Python', 'FastAPI', 'LangGraph', 'LangChain', 'Ollama', 'Llama 3.2', 'Scikit-learn', 'SQLite', 'JavaScript'], live: 'https://adversarial-nexus.onrender.com/dashboard', repo: 'https://github.com/S18-01/Adversarial-Nexus',
+    overview: 'An AI security research MVP for controlled synthetic adversarial experiments, detection engineering and evidence analysis. The public demo executes predefined scenarios with deterministic analysis; live LLM inference and database writes are disabled. Recorded local LLM results are shown separately. Free hosting may take 50 seconds or more to wake.',
+    highlights: [['4/4', 'synthetic scenarios detected'], ['77.78%', 'rule benchmark F1'], ['6/6', 'recorded local LLM policy tests'], ['16', 'local automated tests passed']],
+    security: ['Agentic red teaming', 'MITRE ATT&CK / ATLAS', 'Isolation Forest', 'Rule-based detection', 'LLM policy evaluation', 'SQL telemetry analytics', 'Public demo isolation controls'] },
+
 ];
 
 const experience = [
