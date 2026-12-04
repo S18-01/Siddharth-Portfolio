@@ -61,13 +61,14 @@ const focus = [
   { icon: TerminalIcon, title: 'Security Automation', description: 'Python and PowerShell scripts that automate vulnerability assessments, log analysis and security reporting, cutting manual effort.', tags: ['Python', 'PowerShell', 'Bash', 'Security Automation', 'Reporting'] },
 ];
 
-const skillTabs = ['All', 'Offense', 'Defense', 'Cloud & DevSecOps', 'Data & Code', 'Tools'];
+const skillTabs = ['All', 'Offense', 'Defense', 'AI Security', 'Cloud & DevSecOps', 'Data & Code', 'Tools'];
 const skills = [
-  { name: 'Security Operations', dom: 'Defense', items: ['Splunk', 'Elastic Stack (ELK)', 'SIEM', 'SOC Monitoring', 'Incident Response', 'Alert Triage', 'Log Analysis', 'Log Correlation', 'IOC Analysis', 'Threat Intelligence', 'MITRE ATT&CK', 'Detection Tuning', 'Vulnerability Management', 'Security Monitoring'] },
+  { name: 'AI & Agentic Security', dom: 'AI Security', items: ['AI Red Teaming', 'Adversarial AI', 'LLM Security Evaluation', 'Agentic Workflows', 'Multi-Agent Orchestration', 'LangGraph', 'LangChain', 'Ollama', 'Llama 3.2', 'MITRE ATLAS', 'Adversarial Emulation', 'Automated Security Validation'] },
+  { name: 'Security Operations', dom: 'Defense', items: ['Splunk', 'Elastic Stack (ELK)', 'SIEM', 'SOC Monitoring', 'Incident Response', 'Alert Triage', 'Log Analysis', 'Log Correlation', 'IOC Analysis', 'Threat Intelligence', 'MITRE ATT&CK', 'Detection Tuning', 'Detection Engineering', 'Vulnerability Management', 'Security Monitoring'] },
   { name: 'Security Testing', dom: 'Offense', items: ['Application Security', 'Network Security', 'Access Control', 'Burp Suite', 'Metasploit', 'Nmap', 'Nessus', 'Wireshark', 'OWASP Top 10', 'Vulnerability Assessment', 'Penetration Testing', 'CVE', 'CVSS', 'Risk Assessment', 'Security Remediation'] },
   { name: 'Cloud & Infrastructure', dom: 'Cloud & DevSecOps', items: ['AWS', 'EC2', 'Lambda', 'S3', 'SQS', 'DynamoDB', 'IAM', 'EKS', 'ECS', 'Fargate', 'CloudWatch', 'CodeDeploy', 'Kubernetes', 'Docker', 'Linux (Ubuntu/Kali)', 'Git', 'AWS CLI', 'TCP/IP', 'DNS', 'HTTP/HTTPS', 'RBAC', 'Cloud Security', 'VPC', 'Least Privilege'] },
   { name: 'DevSecOps & Automation', dom: 'Cloud & DevSecOps', items: ['GitHub Actions', 'CI/CD Security', 'Trivy', 'Bandit', 'Checkov', 'pip-audit', 'Security Automation', 'Container Security', 'Terraform', 'Infrastructure as Code (IaC)', 'Security Hardening'] },
-  { name: 'Programming & Scripting', dom: 'Data & Code', items: ['Python', 'Bash', 'PowerShell', 'Java', 'C'] },
+  { name: 'Programming & Scripting', dom: 'Data & Code', items: ['Python', 'Bash', 'PowerShell', 'Java', 'C', 'SQL', 'SQLite', 'FastAPI', 'REST APIs', 'Scikit-learn', 'Isolation Forest', 'ML Anomaly Detection', 'Security Telemetry'] },
   { name: 'Platforms & Tools', dom: 'Tools', items: ['Prometheus', 'Grafana', 'Next.js', 'TypeScript', 'Flask', 'Supabase', 'pytest'] },
 ];
 
