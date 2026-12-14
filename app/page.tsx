@@ -9,6 +9,10 @@ import { HackSandbox, RecruiterMode } from './labs3';
 import { PhishAnalyzer, SigmaLab } from './labs4';
 import { LiveHoneypot } from './honeypot';
 import { ArchFlow } from './arch';
+import { GuardrailLab } from './labsAI';
+import { BreachLab } from './labsBreach';
+import { KestrelLab } from './labsKestrel';
+import { TollgateLab } from './labsTollgate';
 import {
   Award, Bug, CalendarDays, Check, Clock, Cloud, Contrast, Copy, Download, ExternalLink, FileText, GitBranch,
   ArrowUp, ArrowRight, ChevronLeft, Layers, Music, ChevronRight, CornerDownLeft, Globe, Search, GraduationCap, MapPin, Menu, MessageCircle, Moon, Pause, Phone, Plane, Radar, RotateCcw, ScanSearch, Send, ShieldCheck, Star, Sun, Target, Terminal as TerminalIcon, User, Video, X, ZoomIn, ZoomOut,
@@ -61,37 +65,82 @@ const focus = [
   { icon: TerminalIcon, title: 'Security Automation', description: 'Python and PowerShell scripts that automate vulnerability assessments, log analysis and security reporting, cutting manual effort.', tags: ['Python', 'PowerShell', 'Bash', 'Security Automation', 'Reporting'] },
 ];
 
-const skillTabs = ['All', 'Offense', 'Defense', 'Cloud & DevSecOps', 'Data & Code', 'Tools'];
+const skillTabs = ['All', 'Offense', 'Defense', 'AI Security', 'Cloud & DevSecOps', 'Data & Code', 'Tools'];
+// project areas
+const COMBINED = 'AI · Cloud · OffSec · AppSec';
+const projTabs = ['All', 'AI Security', 'AppSec', 'Cloud Security', 'Offensive Security', 'DevSecOps', COMBINED];
+// Proof lab demos and the areas each one shows
+const labDemos: { t: string; d: string[]; c?: boolean }[] = [
+  { t: 'Scan this site', d: ['AppSec'] },
+  { t: 'SOC triage challenge', d: ['Defense & SOC'] },
+  { t: 'KubeShield hardening', d: ['Cloud Security', 'DevSecOps'] },
+  { t: 'RedForge attack chain', d: ['Offensive Security', 'AppSec'] },
+  { t: 'Breach simulation', d: ['Defense & SOC'] },
+  { t: 'Password vault', d: ['Offensive Security', 'AppSec'] },
+  { t: 'What sites know', d: ['AppSec'] },
+  { t: 'Try the hack', d: ['Offensive Security', 'AppSec'] },
+  { t: 'Phishing analyzer', d: ['Defense & SOC'] },
+  { t: 'Sigma rules', d: ['Defense & SOC'] },
+  { t: 'Threat Twin', d: ['Offensive Security', 'Cloud Security', 'AppSec'] },
+  { t: 'PromptDefense-Gateway', d: ['AI Security', 'AppSec'] },
+  { t: 'CloudAttack-Chain', d: ['AI Security', 'Cloud Security', 'Offensive Security', 'AppSec'], c: true },
+  { t: 'AgentTrust-Gateway', d: ['AI Security', 'Cloud Security', 'Offensive Security', 'AppSec', 'DevSecOps'], c: true },
+  { t: 'SupplyChain-Sentinel', d: ['DevSecOps', 'AppSec', 'Cloud Security'] },
+];
+const labAreaTabs = ['All', 'AI Security', 'AppSec', 'Cloud Security', 'Offensive Security', 'DevSecOps', 'Defense & SOC', COMBINED];
+// the combined tab lists only projects built to span every area (c = true)
+const inProjTab = (d: string[], t: string, c?: boolean) => t === 'All' || (t === COMBINED ? !!c : d.includes(t));
 const skills = [
-  { name: 'Security Operations', dom: 'Defense', items: ['Splunk', 'Elastic Stack (ELK)', 'SIEM', 'SOC Monitoring', 'Incident Response', 'Alert Triage', 'Log Analysis', 'Log Correlation', 'IOC Analysis', 'Threat Intelligence', 'MITRE ATT&CK', 'Detection Tuning', 'Vulnerability Management', 'Security Monitoring'] },
+  { name: 'AI & Agentic Security', dom: 'AI Security', items: ['AI Red Teaming', 'Adversarial AI', 'LLM Security Evaluation', 'Agentic Workflows', 'Multi-Agent Orchestration', 'LangGraph', 'LangChain', 'Ollama', 'Llama 3.2', 'MITRE ATLAS', 'Adversarial Emulation', 'Automated Security Validation'] },
+  { name: 'Security Operations', dom: 'Defense', items: ['Splunk', 'Elastic Stack (ELK)', 'SIEM', 'SOC Monitoring', 'Incident Response', 'Alert Triage', 'Log Analysis', 'Log Correlation', 'IOC Analysis', 'Threat Intelligence', 'MITRE ATT&CK', 'Detection Tuning', 'Detection Engineering', 'Vulnerability Management', 'Security Monitoring'] },
   { name: 'Security Testing', dom: 'Offense', items: ['Application Security', 'Network Security', 'Access Control', 'Burp Suite', 'Metasploit', 'Nmap', 'Nessus', 'Wireshark', 'OWASP Top 10', 'Vulnerability Assessment', 'Penetration Testing', 'CVE', 'CVSS', 'Risk Assessment', 'Security Remediation'] },
   { name: 'Cloud & Infrastructure', dom: 'Cloud & DevSecOps', items: ['AWS', 'EC2', 'Lambda', 'S3', 'SQS', 'DynamoDB', 'IAM', 'EKS', 'ECS', 'Fargate', 'CloudWatch', 'CodeDeploy', 'Kubernetes', 'Docker', 'Linux (Ubuntu/Kali)', 'Git', 'AWS CLI', 'TCP/IP', 'DNS', 'HTTP/HTTPS', 'RBAC', 'Cloud Security', 'VPC', 'Least Privilege'] },
   { name: 'DevSecOps & Automation', dom: 'Cloud & DevSecOps', items: ['GitHub Actions', 'CI/CD Security', 'Trivy', 'Bandit', 'Checkov', 'pip-audit', 'Security Automation', 'Container Security', 'Terraform', 'Infrastructure as Code (IaC)', 'Security Hardening'] },
-  { name: 'Programming & Scripting', dom: 'Data & Code', items: ['Python', 'Bash', 'PowerShell', 'Java', 'C'] },
+  { name: 'Programming & Scripting', dom: 'Data & Code', items: ['Python', 'Bash', 'PowerShell', 'Java', 'C', 'SQL', 'SQLite', 'FastAPI', 'REST APIs', 'Scikit-learn', 'Isolation Forest', 'ML Anomaly Detection', 'Security Telemetry'] },
   { name: 'Platforms & Tools', dom: 'Tools', items: ['Prometheus', 'Grafana', 'Next.js', 'TypeScript', 'Flask', 'Supabase', 'pytest'] },
 ];
 
 const projects = [
-  { number: '01', tag: 'Kubernetes security / DevSecOps', title: 'KubeShield Enterprise', points: ['Deployed and hardened a three-replica Kubernetes app with RBAC, NetworkPolicies, non-root containers and least-privilege controls, monitored with Prometheus and Grafana.', 'Built a Next.js security dashboard with five scanners (Kubernetes, Docker, Terraform, AWS IAM, dependencies), security scoring, remediation reports and Supabase auth.', 'Automated CI/CD security checks with GitHub Actions, Trivy, Bandit, Checkov and pip-audit.'], stack: ['Kubernetes', 'Docker', 'AWS', 'Terraform', 'Next.js', 'Trivy', 'GitHub Actions'], live: 'https://kube-shield-enterprise.vercel.app', repo: 'https://github.com/S18-01/KubeShield-Enterprise',
+  { number: '01', domains: ['Cloud Security', 'AppSec', 'DevSecOps'], tag: 'Kubernetes security / DevSecOps', title: 'KubeShield Enterprise', points: ['Deployed and hardened a three-replica Kubernetes app with RBAC, NetworkPolicies, non-root containers and least-privilege controls, monitored with Prometheus and Grafana.', 'Built a Next.js security dashboard with five scanners (Kubernetes, Docker, Terraform, AWS IAM, dependencies), security scoring, remediation reports and Supabase auth.', 'Automated CI/CD security checks with GitHub Actions, Trivy, Bandit, Checkov and pip-audit.'], stack: ['Kubernetes', 'Docker', 'AWS', 'Terraform', 'Next.js', 'Trivy', 'GitHub Actions'], live: 'https://kube-shield-enterprise.vercel.app', repo: 'https://github.com/S18-01/KubeShield-Enterprise',
     overview: 'An end-to-end Kubernetes security platform: a hardened workload running in the cluster, plus a dashboard that scans infrastructure and code for risk and tells you exactly what to fix.',
     highlights: [['3', 'replica hardened deployment'], ['5', 'security scanners'], ['5', 'CI security checks']],
     security: ['RBAC & least privilege', 'NetworkPolicies', 'Non-root containers', 'Security scoring', 'Remediation reports', 'Prometheus + Grafana'] },
-  { number: '02', tag: 'Pen testing / Vuln assessment', title: 'RedForge X', points: ['Built a Dockerized pentest lab (Python, Flask, Kali Linux, Nmap, Burp Suite) for attack surface analysis and controlled exploitation of SQLi, XSS, IDOR, SSTI and command injection.', 'Created an automated assessment platform with CVSS risk scoring, PoC validation, security dashboards and PDF pentest reports.', 'Added remediation verification and regression testing with pytest, Docker and GitHub Actions.'], stack: ['Python', 'Flask', 'Next.js', 'TypeScript', 'Kali Linux', 'Burp Suite', 'CVSS'], live: null, repo: 'https://github.com/S18-01/RedForge-X', demo: '/threat-twin.html',
+  { number: '02', domains: ['Offensive Security', 'AppSec'], tag: 'Pen testing / Vuln assessment', title: 'RedForge X', points: ['Built a Dockerized pentest lab (Python, Flask, Kali Linux, Nmap, Burp Suite) for attack surface analysis and controlled exploitation of SQLi, XSS, IDOR, SSTI and command injection.', 'Created an automated assessment platform with CVSS risk scoring, PoC validation, security dashboards and PDF pentest reports.', 'Added remediation verification and regression testing with pytest, Docker and GitHub Actions.'], stack: ['Python', 'Flask', 'Next.js', 'TypeScript', 'Kali Linux', 'Burp Suite', 'CVSS'], live: 'https://redforge-x.vercel.app', repo: 'https://github.com/S18-01/RedForge-X', demo: '/threat-twin.html',
     overview: 'A penetration testing lab and an assessment platform in one: attack a deliberately vulnerable app in a safe, Dockerized environment, then score, report and verify the fixes.',
     highlights: [['5', 'vulnerability classes exploited'], ['CVSS', 'risk scoring'], ['PDF', 'pentest reports']],
     security: ['SQL injection', 'XSS', 'IDOR', 'SSTI', 'Command injection', 'PoC validation', 'Regression testing'] },
-  { number: '03', tag: 'Cloud security / AWS · UMD', title: 'AWS Cloud Security & Infrastructure', points: ['Engineered an event-driven security monitoring pipeline with AWS EC2, Lambda, S3, SQS and DynamoDB that automates security log ingestion, threat detection and findings management.', 'Implemented cloud security controls and containerized deployments on EKS, ECS and Fargate with least-privilege IAM, CloudWatch monitoring and blue-green deployments through CodeDeploy and ALB.'], stack: ['AWS Lambda', 'EC2', 'S3', 'SQS', 'DynamoDB', 'EKS', 'ECS / Fargate', 'CloudWatch', 'CodeDeploy'], live: null, repo: 'https://github.com/S18-01/AWS-Cloud-Security-Infrastructure',
+  { number: '03', domains: ['Cloud Security', 'DevSecOps'], tag: 'Cloud security / AWS · UMD', title: 'AWS Cloud Security & Infrastructure', points: ['Engineered an event-driven security monitoring pipeline with AWS EC2, Lambda, S3, SQS and DynamoDB that automates security log ingestion, threat detection and findings management.', 'Implemented cloud security controls and containerized deployments on EKS, ECS and Fargate with least-privilege IAM, CloudWatch monitoring and blue-green deployments through CodeDeploy and ALB.'], stack: ['AWS Lambda', 'EC2', 'S3', 'SQS', 'DynamoDB', 'EKS', 'ECS / Fargate', 'CloudWatch', 'CodeDeploy'], live: 'https://aws-detection-pipeline.vercel.app', repo: 'https://github.com/S18-01/AWS-Cloud-Security-Infrastructure',
     overview: 'Security monitoring built the cloud-native way: logs flow in automatically, threats are detected and findings are tracked, while workloads run on hardened EKS, ECS and Fargate with least-privilege IAM.',
     highlights: [['5', 'AWS services in the event pipeline'], ['3', 'container platforms: EKS, ECS, Fargate'], ['Blue-green', 'deployments via CodeDeploy']],
     security: ['Least-privilege IAM', 'Security log ingestion', 'Threat detection', 'Findings management', 'CloudWatch monitoring', 'Blue-green deploys'] },
-  { number: '04', tag: 'Machine learning / Cybersecurity', title: 'Cyber Incident Classification', points: ['Developed an ML classification model that analyzes cybersecurity incident datasets and identifies emerging threat patterns.', 'Applied preprocessing, feature engineering and EDA to support threat classification, risk assessment and incident prioritization.'], stack: ['Python', 'Scikit-learn', 'Pandas', 'Machine Learning', 'EDA'], live: null, repo: null,
+  { number: '04', domains: ['AI Security'], tag: 'Machine learning / Cybersecurity', title: 'Cyber Incident Classification', points: ['Developed an ML classification model that analyzes cybersecurity incident datasets and identifies emerging threat patterns.', 'Applied preprocessing, feature engineering and EDA to support threat classification, risk assessment and incident prioritization.', 'Used Python data mining techniques to sort raw incident records into consistent categories, so that incidents could be compared and prioritized the same way every time.'], stack: ['Python', 'Scikit-learn', 'Pandas', 'Machine Learning', 'EDA'], live: null, repo: null,
     overview: 'Machine learning applied to security operations: a model that learns from historical incident data to classify new incidents and surface emerging threat patterns.',
     highlights: [['ML', 'classification model'], ['EDA', 'on incident datasets'], ['Risk', 'prioritization support']],
     security: ['Data preprocessing', 'Feature engineering', 'Threat classification', 'Risk assessment', 'Incident prioritization'] },
-  { number: '05', tag: 'Identity security / Zero Trust', title: 'ZeroTrust-AuthGuard', points: ['Engineered a local enterprise identity security lab integrating SSO, MFA, FIDO2/WebAuthn, OAuth 2.0 PKCE, OIDC and JWT-based RBAC across five roles.', 'Developed an Isolation Forest fraud detection engine using 2,000 synthetic training samples and eight behavioral features; evaluated 257 synthetic security assessments.', 'Passed 25 automated tests and seven live authentication checks; deployed a public interactive synthetic demo with Vercel and GitHub integration.'], stack: ['Keycloak', 'FastAPI', 'Python', 'Next.js', 'PostgreSQL', 'Scikit-learn', 'Docker', 'Terraform', 'Kubernetes'], live: 'https://zerotrust-authguard.vercel.app', repo: 'https://github.com/S18-01/ZeroTrust-AuthGuard',
+  { number: '05', domains: ['AppSec', 'Cloud Security'], tag: 'Identity security / Zero Trust', title: 'ZeroTrust-AuthGuard', points: ['Engineered a local enterprise identity security lab integrating SSO, MFA, FIDO2/WebAuthn, OAuth 2.0 PKCE, OIDC and JWT-based RBAC across five roles.', 'Developed an Isolation Forest fraud detection engine using 2,000 synthetic training samples and eight behavioral features; evaluated 257 synthetic security assessments.', 'Passed 25 automated tests and seven live authentication checks; deployed a public interactive synthetic demo with Vercel and GitHub integration.'], stack: ['Keycloak', 'FastAPI', 'Python', 'Next.js', 'PostgreSQL', 'Scikit-learn', 'Docker', 'Terraform', 'Kubernetes'], live: 'https://zerotrust-authguard.vercel.app', repo: 'https://github.com/S18-01/ZeroTrust-AuthGuard',
     overview: 'An enterprise identity security lab combining adaptive authentication, synthetic identity assurance, fraud detection and advisory risk decisions. The public demo runs isolated browser simulations; live authentication and the Python ML engine run locally.',
     highlights: [['257', 'synthetic assessments'], ['2,000', 'synthetic ML training samples'], ['25', 'automated tests passed'], ['7/7', 'live authentication checks']],
     security: ['IAM & SSO', 'MFA & WebAuthn', 'OAuth 2.0 PKCE / OIDC', 'JWT validation & RBAC', 'Synthetic identity assurance', 'Behavioral anomaly detection', 'Advisory risk adjudication'] },
+  { number: '06', domains: ['AI Security', 'Offensive Security'], tag: 'AI security / Agentic red teaming', title: 'Adversarial Nexus', points: ['Engineered a LangGraph multi-agent research, emulation and detection workflow with MITRE ATT&CK/ATLAS mapping and Isolation Forest anomaly detection; detected 4/4 predefined synthetic scenarios in the deployed service.', 'Benchmarked rule-based detection across 16 labeled synthetic cases, achieving 75% accuracy and 77.78% F1; recorded 6/6 local Llama 3.2 policy classification tests.', 'Deployed an interactive security intelligence dashboard with FastAPI and SQLite analytics; passed 16 local automated tests and zero medium/high Bandit findings.'], stack: ['Python', 'FastAPI', 'LangGraph', 'LangChain', 'Ollama', 'Llama 3.2', 'Scikit-learn', 'SQLite', 'JavaScript'], live: 'https://adversarial-nexus.onrender.com/dashboard', repo: 'https://github.com/S18-01/Adversarial-Nexus',
+    overview: 'An AI security research MVP for controlled synthetic adversarial experiments, detection engineering and evidence analysis. The public demo executes predefined scenarios with deterministic analysis; live LLM inference and database writes are disabled. Recorded local LLM results are shown separately. Free hosting may take 50 seconds or more to wake.',
+    highlights: [['4/4', 'synthetic scenarios detected'], ['77.78%', 'rule benchmark F1'], ['6/6', 'recorded local LLM policy tests'], ['16', 'local automated tests passed']],
+    security: ['Agentic red teaming', 'MITRE ATT&CK / ATLAS', 'Isolation Forest', 'Rule-based detection', 'LLM policy evaluation', 'SQL telemetry analytics', 'Public demo isolation controls'] },
+  { number: '07', domains: ['AI Security', 'AppSec'], tag: 'LLM security gateway / OWASP LLM Top 10', title: 'PromptDefense-Gateway', points: ['Built an OpenAI-compatible security gateway that screens every LLM request and response, covering 6 OWASP LLM Top 10 risks: prompt injection, sensitive data disclosure, unsafe output, excessive agency, system prompt leakage and unbounded consumption.', 'Caught 79% of English prompt-injection attacks on a held-out set with 0 false positives (0/34), at under 0.1 ms per check, after decoding obfuscation such as base64, look-alike letters, invisible characters and Unicode tag smuggling.', 'Added output-side defenses that still hold when an attack slips past the input checks: a secret canary in the system prompt that blocks prompt leaks, removal of scripts, event handlers, javascript: links, iframes and data-stealing markdown images, per-caller rate limits and an OWASP-tagged audit log that stores hashes instead of full prompts; 21 automated tests run in CI.'], stack: ['Python', 'Flask', 'OpenAI API', 'OWASP LLM Top 10', 'Docker', 'GitHub Actions', 'pytest'], live: 'https://promptdefense-gateway.vercel.app', repo: 'https://github.com/S18-01/PromptDefense-Gateway',
+    overview: 'A drop-in security layer for AI apps: change one line to route model calls through the gateway, and every message is checked for prompt injection, secrets, system prompt leaks, unsafe output and risky tool calls.',
+    highlights: [['79%', 'English injections caught (held-out set)'], ['0%', 'false positives on normal prompts'], ['6', 'OWASP LLM Top 10 risks covered']],
+    security: ['Prompt injection detection', 'Indirect (RAG) injection', 'Secret & PII redaction', 'System prompt canary', 'Tool-call policy', 'OWASP-tagged audit log'] },
+  { number: '08', domains: ['AI Security', 'Cloud Security', 'Offensive Security', 'AppSec'], tag: 'AI-to-cloud attack lab / AWS', combo: true, title: 'CloudAttack-Chain', points: ['Built a deliberately vulnerable AI chatbot on AWS with Terraform and exploited it end to end: an indirect prompt injection made the AI agent fetch EC2 instance metadata (SSRF), leaking IAM credentials that escalated through an over-trusted role to a private S3 bucket.', 'Detected the breach from CloudTrail with a hunting script and a Sigma rule, then fixed every step (IMDSv2, least-privilege IAM, MFA-only role trust, SSRF guard, output redaction); 24 automated tests prove the attack works in lab mode and fails in secure mode.', 'Made the lab safe and cheap to run: Terraform locks access to the owner\'s IP, stores the model API key in SSM Parameter Store, auto-stops the instance and sets a cost budget, and the whole attack chain also runs offline in Docker Compose against a mock metadata service, so anyone can reproduce it without an AWS account.'], stack: ['AWS EC2', 'IAM', 'S3', 'CloudTrail', 'Terraform', 'Python', 'LLM agents', 'Sigma'], live: 'https://cloudattack-chain.vercel.app', repo: 'https://github.com/S18-01/CloudAttack-Chain',
+    overview: 'One attack story from a chatbot prompt to a cloud data breach, then detected and fixed: AI security, AppSec, cloud and offensive work in a single lab.',
+    highlights: [['5', 'stage attack chain, prompt to data'], ['24', 'automated attack and defense tests'], ['1', 'switch that applies every fix']],
+    security: ['Prompt injection', 'SSRF', 'IMDSv1 to IMDSv2', 'IAM role chaining', 'CloudTrail detection', 'Terraform remediation'] },
+  { number: '09', domains: ['AI Security', 'Cloud Security', 'Offensive Security', 'AppSec', 'DevSecOps'], combo: true, tag: 'Agent security control plane / AWS', title: 'AgentTrust-Gateway', points: ['Built a security control plane for AI agents: a policy gateway that checks every agent tool call before it runs, blocking internal-URL access (metadata service, private IPs, decimal/hex/IPv6-mapped tricks), secret and PII egress, out-of-scope data access, writable SQL and self-escalation, with single-use human approvals bound to the exact call.', 'Blocked 34/34 hijacked-agent tool calls with 0/16 normal calls wrongly blocked on a 50-case assessment suite, mapped to OWASP LLM Top 10 and MITRE ATLAS; every decision is written to a SHA-256 hash-chained audit log that detects edits and deletions.', 'Added an AWS posture scanner that scores each agent workload (admin roles, privilege escalation, public endpoints, IMDSv1, secrets in env vars, missing guardrails) through a read-only GitHub OIDC role, and a CI scanner that fails pull requests shipping unsafe agent configs, with SARIF output; 75 automated tests.'], stack: ['Python', 'Flask', 'AWS IAM', 'Terraform', 'GitHub OIDC', 'SARIF', 'OWASP LLM Top 10', 'MITRE ATLAS', 'pytest'], live: 'https://agenttrust-gateway.vercel.app', repo: 'https://github.com/S18-01/AgentTrust-Gateway',
+    overview: 'AI agents now call real tools: databases, storage, Slack, EC2. When an agent is tricked by a poisoned document, it uses those tools against you. AgentTrust-Gateway puts a policy the agent cannot talk its way past between the agent and its tools, watches how agents are deployed in AWS, and stops unsafe agent configs before they merge.',
+    highlights: [['34/34', 'hijacked calls blocked'], ['0/16', 'normal calls wrongly blocked'], ['75', 'automated tests'], ['3', 'layers: build, run, watch']],
+    security: ['Policy-as-code tool gating', 'SSRF and metadata protection', 'Secret / PII egress control', 'Human-in-the-loop approvals', 'Hash-chained audit log', 'AWS agent posture scoring', 'CI config scanning + SARIF', 'GitHub OIDC, no stored keys'] },
+  { number: '10', domains: ['DevSecOps', 'AppSec', 'Cloud Security'], tag: 'DevSecOps / Software supply chain', title: 'SupplyChain-Sentinel', points: ['Built a secure software supply chain in GitHub Actions: tests, Semgrep, gitleaks, Checkov and Trivy feed one policy-as-code release gate with owned, time-limited exceptions that block the pipeline when they expire; on its first run the gate blocked a real HIGH CVE in its own image (CVE-2025-47273, setuptools) until it was fixed.', 'Shipped only the exact image that was scanned, signed keylessly with Sigstore cosign through GitHub OIDC, with an SPDX SBOM attestation and SLSA build provenance; no signing keys exist to steal.', 'Enforced it in Kubernetes with Kyverno admission control that admits only images signed by this pipeline on main, by digest, under Pod Security restricted; every deploy spins up a cluster and proves an unsigned image and a tag-based deploy are refused, and reports DORA metrics.'], stack: ['GitHub Actions', 'Docker', 'Kubernetes', 'Kyverno', 'Sigstore cosign', 'SLSA', 'Semgrep', 'Trivy', 'Checkov', 'gitleaks', 'Python'], live: 'https://supplychain-sentinel-liart.vercel.app', repo: 'https://github.com/S18-01/SupplyChain-Sentinel',
+    overview: 'Most breaches through the software supply chain come from something reaching production that nobody checked: a leaked key, a vulnerable package, an image built on a laptop. SupplyChain-Sentinel gives every change one road to production with a gate at each step, and makes Kubernetes refuse anything that did not take that road.',
+    highlights: [['9', 'gates from commit to cluster'], ['1', 'real HIGH CVE caught on first run'], ['2', 'attacks proven refused on every deploy'], ['0', 'signing keys (keyless OIDC)']],
+    security: ['Policy-as-code release gate', 'SAST, secrets, IaC, image scanning', 'Expiring risk exceptions', 'Keyless image signing', 'SBOM + SLSA provenance', 'Kyverno admission control', 'Pod Security restricted', 'DORA metrics'] },
 ];
 
 const experience = [
@@ -143,42 +192,42 @@ const roleFit = [
     'Reduced attack surface across enterprise systems by reviewing access permissions, system configurations and network exposure',
     'Hardened cloud and infrastructure: found 10+ AWS IAM and network misconfigurations at Nestack; RBAC, NetworkPolicies and non-root containers in Kubernetes',
     'Built security into delivery with automated CI/CD scanning (Trivy, Bandit, Checkov, pip-audit), and recognized as Best Team Lead at Cognizant',
-  ], tools: ['Nessus', 'Nmap', 'Burp Suite', 'Splunk', 'Elastic Stack (ELK)', 'Wireshark', 'AWS IAM', 'Kubernetes', 'Terraform', 'Python', 'Bash', 'Linux'], work: ['KubeShield Enterprise', 'RedForge X'] },
+  ], tools: ['Nessus', 'Nmap', 'Burp Suite', 'Splunk', 'Elastic Stack (ELK)', 'Wireshark', 'AWS IAM', 'Kubernetes', 'Terraform', 'Python', 'Bash', 'Linux'], work: ['KubeShield Enterprise', 'RedForge X', 'AgentTrust-Gateway', 'CloudAttack-Chain'] },
   { role: 'Penetration Tester', fit: [
     'Runs full assessments end to end: reconnaissance, attack surface analysis, controlled exploitation and a clear remediation plan',
     'Exploited SQL injection, XSS, IDOR, SSTI and command injection in a Dockerized pentest lab, backed by proof-of-concept validation',
     'Scores every finding with CVSS and delivers PDF pentest reports that engineers can act on immediately',
     'Researched OWASP Top 10, authentication and access control weaknesses with Burp Suite, Nessus, Nmap and Wireshark as a research assistant',
     'Placed 3rd in a cybersecurity Capture the Flag (CTF) competition and hold the eCPPT penetration testing certification',
-  ], tools: ['Burp Suite', 'Metasploit', 'Nmap', 'Kali Linux', 'Wireshark', 'OWASP Top 10', 'Python'], work: ['RedForge X'] },
+  ], tools: ['Burp Suite', 'Metasploit', 'Nmap', 'Kali Linux', 'Wireshark', 'OWASP Top 10', 'Python'], work: ['RedForge X', 'Adversarial Nexus', 'CloudAttack-Chain'] },
   { role: 'SOC Analyst', fit: [
     'Monitored and triaged security alerts in Splunk and Elastic Stack (ELK) at Cognizant, separating real threats from noise',
     'Investigated suspicious activity by correlating logs, network traffic and indicators of compromise (IOCs) to confirm scope and impact',
     'Mapped attacker behavior to MITRE ATT&CK techniques to guide response and improve detections',
     'Analyzed TCP/IP, DNS and HTTP/HTTPS traffic in Wireshark to detect suspicious activity and network weaknesses',
     'Built an event-driven AWS pipeline that automates security log ingestion, threat detection and findings management, and scripted log analysis in Python and PowerShell',
-  ], tools: ['Splunk', 'Elastic Stack (ELK)', 'Wireshark', 'MITRE ATT&CK', 'Python', 'PowerShell', 'AWS Lambda'], work: ['AWS Cloud Security & Infrastructure'] },
+  ], tools: ['Splunk', 'Elastic Stack (ELK)', 'Wireshark', 'MITRE ATT&CK', 'Python', 'PowerShell', 'AWS Lambda'], work: ['AWS Cloud Security & Infrastructure', 'Adversarial Nexus', 'CloudAttack-Chain'] },
   { role: 'Cloud Security', fit: [
     'Found 10+ misconfigurations in AWS IAM permissions, security groups and network controls at Nestack, and assessed EC2, S3 and VPC setups',
     'Hardened a three-replica Kubernetes deployment with RBAC, NetworkPolicies, non-root containers and least-privilege controls',
     'Built scanners that catch misconfigurations across Kubernetes, Docker, Terraform and AWS IAM, with security scoring and remediation reports',
     'Shifted cloud security left by scanning Terraform and container images in CI/CD with Checkov and Trivy before anything deploys',
     'Built an event-driven AWS security monitoring pipeline (EC2, Lambda, S3, SQS, DynamoDB) and least-privilege deployments on EKS, ECS and Fargate',
-  ], tools: ['AWS', 'Lambda', 'IAM', 'EKS', 'ECS', 'Fargate', 'CloudWatch', 'Kubernetes', 'Terraform'], work: ['KubeShield Enterprise', 'AWS Cloud Security & Infrastructure'] },
+  ], tools: ['AWS', 'Lambda', 'IAM', 'EKS', 'ECS', 'Fargate', 'CloudWatch', 'Kubernetes', 'Terraform'], work: ['KubeShield Enterprise', 'AWS Cloud Security & Infrastructure', 'AgentTrust-Gateway', 'ZeroTrust-AuthGuard', 'CloudAttack-Chain'] },
   { role: 'DevSecOps Engineer', fit: [
     'Automated CI/CD security checks with GitHub Actions, Trivy, Bandit, Checkov and pip-audit so vulnerabilities are caught before release',
     'Added remediation verification and regression testing to pipelines with pytest and Docker, so fixed issues stay fixed',
     'Scanned infrastructure-as-code (Terraform) and container images as part of every build',
     'Built a Next.js security dashboard with security scoring, remediation reports and Supabase authentication',
     'Deployed hardened Kubernetes workloads with RBAC, NetworkPolicies and non-root containers, monitored with Prometheus and Grafana',
-  ], tools: ['GitHub Actions', 'Trivy', 'Bandit', 'Checkov', 'pip-audit', 'Terraform', 'Docker', 'Kubernetes'], work: ['KubeShield Enterprise', 'RedForge X'] },
+  ], tools: ['GitHub Actions', 'Trivy', 'Bandit', 'Checkov', 'pip-audit', 'Terraform', 'Docker', 'Kubernetes'], work: ['SupplyChain-Sentinel', 'KubeShield Enterprise', 'AgentTrust-Gateway', 'RedForge X'] },
   { role: 'Application Security', fit: [
     'Deep OWASP Top 10 knowledge, tested hands-on with Burp Suite against real vulnerable applications',
     'Exploited and documented SQL injection, XSS, IDOR, SSTI and command injection with proof-of-concept validation',
     'Built an automated assessment platform with CVSS risk scoring, remediation tracking and regression tests that confirm fixes',
     'Integrated code and dependency scanning (Bandit, pip-audit) into CI/CD pipelines',
     'Researched authentication weaknesses, insecure configurations and access control flaws, documenting risk and mitigations in technical reports',
-  ], tools: ['Burp Suite', 'OWASP Top 10', 'Bandit', 'pip-audit', 'Python', 'Flask', 'Next.js'], work: ['RedForge X'] },
+  ], tools: ['Burp Suite', 'OWASP Top 10', 'Bandit', 'pip-audit', 'Python', 'Flask', 'Next.js'], work: ['RedForge X', 'ZeroTrust-AuthGuard', 'PromptDefense-Gateway', 'AgentTrust-Gateway'] },
 ];
 
 const achievements = [
@@ -209,7 +258,28 @@ const termLines: [string, string][] = [
 ];
 
 /* ================= helpers ================= */
+// Anti-abuse for everything that emails me (contact, bookings, chat, ratings):
+// one send per 15 s, 5 per 10 min and 12 per day from a browser, with cleaned, length-capped fields.
+const SEND_KEY = 'sm-sends';
+function sendAllowed(): boolean {
+  const now = Date.now();
+  let log: number[] = [];
+  try { log = JSON.parse(localStorage.getItem(SEND_KEY) || '[]').filter((t: unknown) => typeof t === 'number' && now - t < 864e5); } catch { /* storage blocked */ }
+  if (log.some(t => now - t < 15e3) || log.filter(t => now - t < 6e5).length >= 5 || log.length >= 12) return false;
+  log.push(now);
+  try { localStorage.setItem(SEND_KEY, JSON.stringify(log)); } catch { /* storage blocked */ }
+  return true;
+}
+const clean = (v: unknown, max: number) => String(v ?? '').replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f\u202a-\u202e\u2066-\u2069]/g, '').trim().slice(0, max);
+const EMAIL_OK = /^[^\s@<>()[\]\\,;:"]{1,64}@[a-z0-9.-]{1,253}\.[a-z]{2,24}$/i;
+
 async function notify(subject: string, fields: Record<string, string>, replyTo?: string) {
+  if (!sendAllowed()) return false;
+  subject = clean(subject, 140).replace(/[\r\n]+/g, ' ');
+  const safe: Record<string, string> = {};
+  for (const [k, v] of Object.entries(fields).slice(0, 20)) safe[clean(k, 60)] = clean(v, 4000);
+  fields = safe;
+  replyTo = replyTo && EMAIL_OK.test(replyTo.trim()) ? replyTo.trim() : undefined;
   try {
     const res = await fetch('https://api.web3forms.com/submit', {
       method: 'POST',
@@ -565,7 +635,7 @@ const intents: [RegExp, string][] = [
   [/\b(relocat|move|located|location|where|based|state|city)\w*/i, 'location'],
   [/\b(available|availability|start|join|notice|graduat|when can)\w*/i, 'availability'],
   [/\b(cert|ecppt|security\+|comptia|google)\w*/i, 'certs'],
-  [/\b(project|github|built|build|kubeshield|redforge|zerotrust|authguard|portfolio work)\w*/i, 'projects'],
+  [/\b(project|github|built|build|kubeshield|redforge|zerotrust|authguard|nexus|promptwarden|guardrail|cirrus|kestrel|tollgate|promptdefense|cloudattack|agenttrust|supplychain|sentinel|devsecops|pipeline|portfolio work)\w*/i, 'projects'],
   [/\b(experience|work|job|cognizant|nestack|years|background|role)\w*/i, 'experience'],
   [/\b(skill|stack|tool|tech|know|splunk|aws|python|pentest|soc|cloud|ml|machine)\w*/i, 'skills'],
   [/\b(contact|email|mail|linkedin|reach)\b/i, 'contact'],
@@ -1213,7 +1283,9 @@ export default function Home() {
   const [booted, setBooted] = useState(false);
   const [caseIdx, setCaseIdx] = useState<number | null>(null);
   const [skillTab, setSkillTab] = useState('All');
+  const [projTab, setProjTab] = useState('All');
   const [labTab, setLabTab] = useState(0);
+  const [labArea, setLabArea] = useState('All');
   const [recOpen, setRecOpen] = useState(false);
   useEffect(() => { document.documentElement.classList.toggle('rec-open', recOpen); }, [recOpen]);
   const [aboutMode, setAboutMode] = useState<'photo' | 'badge' | 'particles'>('photo');
@@ -1721,11 +1793,13 @@ export default function Home() {
 
       <section className="band alt" id="projects">
         <div className="wrap">
-          <SectionHead n="05" label="Selected work" sub="Hands-on security, DevSecOps, cloud security and machine learning projects.">Built. Tested. <em>Verified.</em></SectionHead>
+          <SectionHead n="05" label="Selected work" sub="AI security, identity, cloud, offensive and application security projects, each with code you can check.">Built. Tested. <em>Verified.</em></SectionHead>
+          <div className="stabs ptabs reveal" role="tablist" aria-label="Filter projects by area">{projTabs.map(t => <button key={t} role="tab" aria-selected={projTab === t} className={projTab === t ? 'on' : ''} onClick={() => setProjTab(t)}>{t}<span>{projects.filter(p => inProjTab(p.domains, t, p.combo)).length}</span></button>)}</div>
           <div className="g3">
             {projects.map(p => (
-              <article className="box reveal" key={p.title}>
+              <article className="box reveal" data-hide={inProjTab(p.domains, projTab, p.combo) ? undefined : ''} key={p.title}>
                 <div className="ptop"><span>{p.tag}</span><span>{p.number}</span></div>
+                <div className="pdoms">{p.domains.map(d => <span key={d}>{d}</span>)}</div>
                 <h3>{p.title}</h3>
                 <ul>{p.points.map((pt, i) => <li key={i}>{pt}</li>)}</ul>
                 <div className="tags">{p.stack.map(s => <span key={s}>{s}</span>)}</div>
@@ -1744,11 +1818,13 @@ export default function Home() {
       <section className="band" id="lab">
         <div className="wrap">
           <SectionHead n="06" label="Proof lab" sub="Don't take my word for it. Run a real scan, triage live-style alerts, or harden a cluster yourself.">Try my work <em>yourself</em></SectionHead>
+          <div className="stabs ptabs lab-areas reveal" role="tablist" aria-label="Filter demos by area">{labAreaTabs.filter(a => labDemos.some(x => inProjTab(x.d, a, x.c))).map(a => <button key={a} role="tab" aria-selected={labArea === a} className={labArea === a ? 'on' : ''} onClick={() => { setLabArea(a); if (!inProjTab(labDemos[labTab].d, a, labDemos[labTab].c)) setLabTab(labDemos.findIndex(x => inProjTab(x.d, a, x.c))); }}>{a}<span>{labDemos.filter(x => inProjTab(x.d, a, x.c)).length}</span></button>)}</div>
           <div className="lab-tabs reveal" role="tablist" aria-label="Interactive demos">
-            {['Scan this site', 'SOC triage challenge', 'KubeShield hardening', 'RedForge attack chain', 'Breach simulation', 'Password vault', 'What sites know', 'Try the hack', 'Phishing analyzer', 'Sigma rules'].map((t, k) => (
-              <button key={t} role="tab" aria-selected={labTab === k} className={labTab === k ? 'on' : ''} onClick={() => setLabTab(k)}><span>{String(k + 1).padStart(2, '0')}</span>{t}</button>
+            {labDemos.map((x, k) => inProjTab(x.d, labArea, x.c) && (
+              <button key={x.t} role="tab" aria-selected={labTab === k} className={labTab === k ? 'on' : ''} onClick={() => setLabTab(k)}><span>{String(k + 1).padStart(2, '0')}</span>{x.t}</button>
             ))}
           </div>
+          <div className="pdoms lab-doms">{labDemos[labTab].d.map(d => <span key={d}>{d}</span>)}</div>
           <div className="lab-panel" key={labTab}>
             {labTab === 0 && <SiteAudit />}
             {labTab === 1 && <TriageChallenge />}
@@ -1760,6 +1836,17 @@ export default function Home() {
             {labTab === 7 && <HackSandbox />}
             {labTab === 8 && <PhishAnalyzer />}
             {labTab === 9 && <SigmaLab />}
+            {labTab === 11 && <GuardrailLab />}
+            {labTab === 12 && <BreachLab />}
+            {labTab === 13 && <KestrelLab />}
+            {labTab === 14 && <TollgateLab />}
+            {labTab === 10 && (
+              <div className="lab-twin">
+                <p className="lab-lead">From my <b>RedForge X</b> project: an attack-path model of a sample network. <b>Apply a defense and watch which routes to the vault close</b>, and how the exposure score drops.</p>
+                <iframe src="/threat-twin.html" title="RedForge X Threat Twin, interactive simulation with sample data" loading="lazy" />
+                <button className="btn ghost" onClick={() => setTwinOpen(true)}><Layers size={16} />Open full screen</button>
+              </div>
+            )}
           </div>
           <div className="verify reveal">
             <div className="verify-l"><b>Verify my security yourself</b><span>Independent graders, run live against this site. Nothing here is self-reported.</span></div>

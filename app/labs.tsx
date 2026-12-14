@@ -227,6 +227,7 @@ export function FirewallMessage({ send }: { send: (name: string, email: string, 
   const [stage, setStage] = useState(-1);
   const [result, setResult] = useState<'ok' | 'fail' | null>(null);
   const timers = useRef<ReturnType<typeof setTimeout>[]>([]);
+  const shownAt = useRef(Date.now());
   useEffect(() => () => timers.current.forEach(clearTimeout), []);
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -236,7 +237,9 @@ export function FirewallMessage({ send }: { send: (name: string, email: string, 
     if (f.msg.trim().length < 10) er.msg = 'Write at least a short message';
     setErr(er); if (Object.keys(er).length) return;
     setResult(null); setStage(0);
-    const ok = f.trap ? true : send(f.name.trim(), f.email.trim(), f.msg.trim().slice(0, 2000));
+    // bots fill the hidden field or submit within seconds of the form appearing: pretend it worked, send nothing
+    const bot = !!f.trap || Date.now() - shownAt.current < 3000;
+    const ok = bot ? Promise.resolve(true) : send(f.name.trim(), f.email.trim(), f.msg.trim().slice(0, 2000));
     layers.forEach((_, i) => timers.current.push(setTimeout(() => setStage(i), i * 650)));
     const res = await ok;
     timers.current.push(setTimeout(() => { setResult(res ? 'ok' : 'fail'); play(res ? 'access' : 'fail'); if (res) setF({ name: '', email: '', msg: '', trap: '' }); }, layers.length * 650));
