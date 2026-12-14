@@ -8,6 +8,11 @@ updates:
     groups:
       minor-and-patch:
         update-types: [minor, patch]
+    # major upgrades (Next 16, Tailwind 4, TypeScript 7...) change how the site builds;
+    # they are upgraded by hand after testing, not by automatic pull requests
+    ignore:
+      - dependency-name: "*"
+        update-types: ["version-update:semver-major"]
   - package-ecosystem: github-actions
     directory: /
     schedule:
