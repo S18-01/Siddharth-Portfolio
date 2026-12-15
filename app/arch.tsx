@@ -69,11 +69,11 @@ const flows: Record<string, Stage[]> = {
     { t: 'Detect & fix', d: 'CloudTrail · IMDSv2 · least privilege' },
   ],
   'Cyber Incident Classification': [
-    { t: 'Incident data', d: 'Cybersecurity incident datasets' },
-    { t: 'Preprocessing', d: 'Cleaning · EDA' },
-    { t: 'Feature engineering', d: 'Signals for threat type' },
-    { t: 'Classification model', d: 'Scikit-learn' },
-    { t: 'Prioritized incidents', d: 'Threat patterns · risk' },
+    { t: 'GUIDE evidence', d: '3.75M Defender XDR rows' },
+    { t: 'Incidents', d: 'Grouped whole · never split' },
+    { t: '85 features', d: 'Alerts · MITRE · entities · time' },
+    { t: 'Four models', d: 'Baseline · LR · tree · boosting' },
+    { t: 'Triage grade', d: 'TP · BP · FP · macro-F1 0.671' },
   ],
 };
 
