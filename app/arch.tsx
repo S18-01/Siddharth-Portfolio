@@ -34,11 +34,11 @@ const flows: Record<string, Stage[]> = {
     { t: 'Analytics', d: 'Local PostgreSQL · Next.js · isolated public demo' },
   ],
   'Adversarial Nexus': [
-    { t: 'Scenario', d: 'Predefined synthetic adversarial runs' },
+    { t: 'Lab logs', d: 'auth.log · Windows · CloudTrail · LLM gateway' },
     { t: 'Agents', d: 'LangGraph research · emulation · detection' },
-    { t: 'Mapping', d: 'MITRE ATT&CK / ATLAS techniques' },
-    { t: 'Detection', d: 'Rules · Isolation Forest · Llama 3.2 policy' },
-    { t: 'Dashboard', d: 'FastAPI · SQLite analytics' },
+    { t: 'Rules', d: '7 MITRE ATT&CK / ATLAS-mapped detections' },
+    { t: 'Corroborate', d: 'Isolation Forest · LLM analyst summary' },
+    { t: 'Results', d: '94.7% F1 vs 42.9% static · 0 FP' },
   ],
   'SupplyChain-Sentinel': [
     { t: 'Scan', d: 'Semgrep · gitleaks · Checkov · Trivy' },
