@@ -1,7 +1,7 @@
 'use client';
 // AgentTrust-Gateway, played in the browser: the gateway's policy checks, human approvals,
 // the hash-chained audit log and the AWS posture scanner. Ported from
-// github.com/S18-01/AgentTrust-Gateway (kestrel/policy.py, audit.py, posture.py).
+// github.com/S18-01/AgentTrust-Gateway (agenttrust/policy.py, audit.py, posture.py).
 // Everything is simulated locally; nothing leaves the page.
 import { useEffect, useMemo, useRef, useState } from 'react';
 
@@ -113,14 +113,14 @@ function evaluate(c: Call, on: Record<Ctl, boolean>): Dec {
   return { action: 'allow', rule: 'policy_match', reason: on.grants ? 'granted, and every argument passes' : 'no tool grants checked, so it runs' };
 }
 
-// ---------- audit chain (SHA-256, like kestrel/audit.py) ----------
+// ---------- audit chain (SHA-256, like agenttrust/audit.py) ----------
 async function sha256(text: string) {
   const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(text));
   return [...new Uint8Array(buf)].map(b => b.toString(16).padStart(2, '0')).join('');
 }
 type Rec = { i: number; call: Call; d: Dec; status?: 'approved' | 'rejected'; body: string; prev: string; hash: string };
 
-// ---------- posture (kestrel/posture.py, synthetic account) ----------
+// ---------- posture (agenttrust/posture.py, synthetic account) ----------
 type Fnd = { id: string; sev: 'critical' | 'high' | 'medium' | 'low'; t: string; fix: string };
 const W = { critical: 40, high: 20, medium: 10, low: 4 };
 const WORKLOADS: { name: string; kind: string; f: Fnd[] }[] = [

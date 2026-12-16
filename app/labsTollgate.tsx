@@ -1,7 +1,7 @@
 'use client';
 // SupplyChain-Sentinel, played in the browser: push a change and watch it go through every
 // gate of the pipeline in github.com/S18-01/SupplyChain-Sentinel. Gate logic mirrors
-// tollgate/gate.py and policy/gate.yaml. Everything here is simulated.
+// sentinel/gate.py and policy/gate.yaml. Everything here is simulated.
 import { useEffect, useMemo, useState } from 'react';
 
 const REPO = 'https://github.com/S18-01/SupplyChain-Sentinel';
@@ -60,7 +60,7 @@ const CHANGES: Change[] = [
     stages: { iac: ['fail', 'CKV_DOCKER_7 is no longer covered: its exception expired 2027-06-30'] },
     blocking: [['Gate policy', 'exception:CKV_DOCKER_7', 'expired on 2027-06-30 · renew it with a reason, or fix the base image tag'], ['Infrastructure config', 'CKV_DOCKER_7', 'base image uses :latest']],
   },
-  { name: 'Image pushed around CI', via: 'registry', diff: `$ docker push ghcr.io/s18-01/tollgate:hotfix\n  # built on a laptop, never went through the pipeline\n$ kubectl set image deploy/tollgate api=…@sha256:9f2c…`, stages: {} },
+  { name: 'Image pushed around CI', via: 'registry', diff: `$ docker push ghcr.io/s18-01/supplychain-sentinel:hotfix\n  # built on a laptop, never went through the pipeline\n$ kubectl set image deploy/sentinel api=…@sha256:9f2c…`, stages: {} },
 ];
 
 function runChange(c: Change): Stage[] {
@@ -72,7 +72,7 @@ function runChange(c: Change): Stage[] {
       continue;
     }
     if (c.via === 'registry' && k === 'admit') {
-      out.push({ k, t, tool, st: 'fail', d: 'REFUSED: no signature from S18-01/SupplyChain-Sentinel pipeline.yml@main (policy verify-tollgate-signature)' });
+      out.push({ k, t, tool, st: 'fail', d: 'REFUSED: no signature from S18-01/SupplyChain-Sentinel pipeline.yml@main (policy verify-sentinel-signature)' });
       blocked = true;
       continue;
     }
