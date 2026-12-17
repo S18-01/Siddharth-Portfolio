@@ -13,6 +13,8 @@ import { GuardrailLab } from './labsAI';
 import { BreachLab } from './labsBreach';
 import { KestrelLab } from './labsKestrel';
 import { TollgateLab } from './labsTollgate';
+import { Advisories } from './picks';
+type Clearance = 'recruiter' | 'manager' | 'engineer';
 import {
   Award, Bug, CalendarDays, Check, Clock, Cloud, Contrast, Copy, Download, ExternalLink, FileText, GitBranch,
   ArrowUp, ArrowRight, ChevronLeft, Layers, Music, ChevronRight, CornerDownLeft, Globe, Search, GraduationCap, MapPin, Menu, MessageCircle, Moon, Pause, Phone, Plane, Radar, RotateCcw, ScanSearch, Send, ShieldCheck, Star, Sun, Target, Terminal as TerminalIcon, User, Video, X, ZoomIn, ZoomOut,
@@ -55,6 +57,32 @@ const roles = [
   { a: 'DevSecOps', b: 'Engineer', short: 'DevSecOps', p: 'Security built into CI/CD with Trivy, Bandit, Checkov and GitHub Actions.' },
   { a: 'Vulnerability', b: 'Management', short: 'Vuln Management', p: 'Assessments across 80+ enterprise assets, CVSS-based prioritization and verified remediation.' },
 ];
+
+// lifecycle stages for the focus coverage map, and which stages each focus area covers
+const stages = [
+  { name: 'Recon', sub: 'map the surface' },
+  { name: 'Exploit', sub: 'prove the risk' },
+  { name: 'Detect', sub: 'see it happen' },
+  { name: 'Respond', sub: 'triage, escalate' },
+  { name: 'Harden', sub: 'fix, verify, prevent' },
+];
+const span: Record<string, [number, number]> = {
+  'Penetration Testing': [0, 1],
+  'Vulnerability Management': [0, 4],
+  'Security Operations (SOC)': [2, 3],
+  'Cloud Security': [2, 4],
+  'Security Automation': [2, 4],
+  'DevSecOps & Automation': [4, 4],
+};
+
+const short: Record<string, string> = {
+  'Penetration Testing': 'OWASP Top 10 exploitation, proven with a proof of concept',
+  'Vulnerability Management': 'Scan, prioritize by CVSS and exploitability, fix, then verify with a rescan',
+  'Security Operations (SOC)': 'SIEM triage and IOC analysis, mapped to ATT&CK',
+  'Cloud Security': 'AWS IAM and network controls, hardened Kubernetes',
+  'DevSecOps & Automation': 'Security scans in every CI/CD run',
+  'Security Automation': 'Python and PowerShell that remove manual security work',
+};
 
 const focus = [
   { icon: Bug, title: 'Penetration Testing', description: 'Controlled exploitation of OWASP Top 10 flaws such as SQL injection, XSS, IDOR, SSTI and command injection, backed by proof-of-concept validation.', tags: ['Burp Suite', 'Metasploit', 'Nmap', 'Kali Linux', 'OWASP Top 10'] },
@@ -142,6 +170,13 @@ const projects = [
     highlights: [['9', 'gates from commit to cluster'], ['1', 'real HIGH CVE caught on first run'], ['2', 'attacks proven refused on every deploy'], ['0', 'signing keys (keyless OIDC)']],
     security: ['Policy-as-code release gate', 'SAST, secrets, IaC, image scanning', 'Expiring risk exceptions', 'Keyless image signing', 'SBOM + SLSA provenance', 'Kyverno admission control', 'Pod Security restricted', 'DORA metrics'] },
 ];
+
+// action tag for each experience bullet, shown like a log level
+const ops: Record<string, string[]> = {
+  'Security Engineer': ['HARDEN', 'SCAN', 'PRIORITIZE', 'INVESTIGATE', 'VERIFY', 'AUTOMATE'],
+  'Cybersecurity Intern': ['IAM AUDIT', 'RECON', 'TRAFFIC', 'CLOUD AUDIT'],
+  'Cybersecurity Research Assistant': ['ASSESS', 'TEST', 'AUTOMATE', 'REPORT'],
+};
 
 const experience = [
   {
@@ -235,6 +270,13 @@ const achievements = [
   { title: '1st Place · Best Academic Project', detail: 'Recognized for technical innovation and project implementation.', date: 'December 2022' },
   { title: 'Best Team Lead · Cognizant', detail: 'Recognized for coordinating security operations and team performance.', date: 'Recognition' },
 ];
+
+const issuer: Record<string, string> = {
+  'Certified Professional Penetration Tester (eCPPT)': 'INE Security',
+  'Google Cybersecurity Professional Certificate': 'Google · Coursera',
+  'CompTIA Security+': 'CompTIA',
+  'AWS Certified Security – Specialty': 'Amazon Web Services',
+};
 
 const certifications = [
   { title: 'Certified Professional Penetration Tester (eCPPT)', status: 'Certification' },
@@ -385,7 +427,7 @@ function splitWords(node: ReactNode, c: { i: number }): ReactNode {
 
 function SectionHead({ n, label, children, sub }: { n: string; label: string; children: ReactNode; sub?: string }) {
   return (
-    <div className="sh reveal">
+    <div className="sh reveal" data-n={n}>
       <div className="sh-tag"><span className="sh-n">{n}</span>{label}</div>
       <h2>{splitWords(children, { i: 0 })}</h2>
       {sub && <p>{sub}</p>}
@@ -1281,6 +1323,7 @@ export default function Home() {
   const [teaser, setTeaser] = useState(false);
   const [palOpen, setPalOpen] = useState(false);
   const [booted, setBooted] = useState(false);
+  const [clearance, setClearance] = useState<Clearance | null>(null);
   const [caseIdx, setCaseIdx] = useState<number | null>(null);
   const [skillTab, setSkillTab] = useState('All');
   const [projTab, setProjTab] = useState('All');
@@ -1328,7 +1371,10 @@ export default function Home() {
 
   // After the opening, greet visitors once per session with a small bubble (never covers the hero)
   // Returning visitors this session skip the opening (marked before paint by the layout script, so nothing flashes)
-  useEffect(() => { if (document.documentElement.dataset.seen) setBooted(true); }, []);
+  useEffect(() => {
+    if (document.documentElement.dataset.seen) setBooted(true);
+    try { const c = localStorage.getItem('sm-role'); if (c === 'recruiter' || c === 'manager' || c === 'engineer') setClearance(c); } catch { /* storage unavailable */ }
+  }, []);
 
   useEffect(() => {
     if (!booted) return;
@@ -1766,13 +1812,20 @@ export default function Home() {
       <section className="band alt" id="focus">
         <div className="wrap">
           <SectionHead n="03" label="Core focus" sub="Offense, defense, cloud and automation: one security-first approach.">Areas of <em>focus</em></SectionHead>
-          <div className="g3">
-            {focus.map((f, i) => { const Icon = f.icon; return (
-              <article className="box reveal" key={f.title}>
-                <div className="ptop"><div className="ico"><Icon strokeWidth={1.7} /></div><span>0{i + 1}</span></div>
-                <h3>{f.title}</h3><p>{f.description}</p>
-                <div className="tags">{f.tags.map(x => <span key={x}>{x}</span>)}</div>
-              </article>
+          <div className="cov reveal" role="table" aria-label="Where each focus area sits in the security lifecycle">
+            <div className="cov-head" role="row">
+              <span className="cov-corner" role="columnheader">Lifecycle →</span>
+              {stages.map((st, i) => <span key={st.name} role="columnheader" className={'cov-st s' + i}><b>{st.name}</b><small>{st.sub}</small></span>)}
+            </div>
+            {focus.map(f => { const Icon = f.icon; const [a, b] = span[f.title] ?? [1, 5]; return (
+              <div className="cov-row" role="row" key={f.title}>
+                <span className="cov-name" role="rowheader"><Icon strokeWidth={1.7} />{f.title}</span>
+                <div className="cov-bar" role="cell" title={f.description} style={{ gridColumn: `${a + 2} / ${b + 3}` }}>
+                  <small className="cov-stg">{stages[a].name}{a !== b ? ` → ${stages[b].name}` : ''}</small>
+                  <p>{short[f.title] ?? f.description}</p>
+                  <div className="tags">{f.tags.slice(0, b - a < 1 ? 3 : 5).map(x => <span key={x}>{x}</span>)}</div>
+                </div>
+              </div>
             ); })}
           </div>
         </div>
@@ -1794,6 +1847,7 @@ export default function Home() {
       <section className="band alt" id="projects">
         <div className="wrap">
           <SectionHead n="05" label="Selected work" sub="AI security, identity, cloud, offensive and application security projects, each with code you can check.">Built. Tested. <em>Verified.</em></SectionHead>
+          <Advisories clearance={clearance} projects={projects} onOpen={setCaseIdx} />
           <div className="stabs ptabs reveal" role="tablist" aria-label="Filter projects by area">{projTabs.map(t => <button key={t} role="tab" aria-selected={projTab === t} className={projTab === t ? 'on' : ''} onClick={() => setProjTab(t)}>{t}<span>{projects.filter(p => inProjTab(p.domains, t, p.combo)).length}</span></button>)}</div>
           <div className="g3">
             {projects.map(p => (
@@ -1897,7 +1951,8 @@ export default function Home() {
                   </div>
                 </div>
                 <div className="jr">
-                  <ul>{e.points.map((pt, i) => <li key={i}>{pt}</li>)}</ul>
+                  <div className="logh" aria-hidden="true"><span>$ tail ~/experience/{e.org.split(' ')[0].toLowerCase()}.log</span><span>{e.date}</span></div>
+                  <ul className="xlog">{e.points.map((pt, i) => <li key={i}><span className="op">{(ops[e.role] ?? [])[i] ?? 'NOTE'}</span><span>{pt}</span></li>)}</ul>
                   <div className="tags">{e.tools.map(t => <span key={t}>{t}</span>)}</div>
                 </div>
               </article>
@@ -1914,7 +1969,14 @@ export default function Home() {
               {achievements.map(a => <div className="mini" key={a.title}><div className="ico"><Award strokeWidth={1.7} /></div><div><span className="d">{a.date}</span><h3>{a.title}</h3><p>{a.detail}</p></div></div>)}
             </div></div>
             <div className="reveal"><h3 className="rech"><span className="rech-i"><ShieldCheck strokeWidth={1.8} /></span>Certifications<span className="rech-n">{String(certifications.length).padStart(2, '0')}</span><span className="rech-line" /></h3><div className="stackv">
-              {certifications.map(c => <div className="mini" key={c.title}><div className="ico"><ShieldCheck strokeWidth={1.7} /></div><div><h3>{c.title}</h3><p>{c.status}</p></div></div>)}
+              <div className="creds">{certifications.map(c => { const pending = /progress/i.test(c.status); return (
+                <div className={'cred' + (pending ? ' pend' : '')} key={c.title}>
+                  <span className="cred-iss">{issuer[c.title] ?? c.status}</span>
+                  <b>{c.title}</b>
+                  <span className="cred-st">{pending ? 'Pending exam' : 'Earned'}</span>
+                  <i className="cred-holo" aria-hidden="true" />
+                </div>
+              ); })}</div>
             </div></div>
           </div>
           <div className="edu reveal" id="education">
