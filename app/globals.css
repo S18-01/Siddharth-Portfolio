@@ -1843,3 +1843,40 @@ html[data-theme="light"] .ks-ring::before{background:#fff}
 html[data-theme="light"] .tg-diff{background:rgba(15,23,42,.05)}
 html[data-theme="light"] .tg-diff .add,html[data-theme="light"] .tg-tile.elite em{color:#15803d}
 html[data-theme="light"] .tg-diff .del{color:#b91c1c}
+/* ================= projects as security advisories ================= */
+.adv{margin:0 auto 40px}
+.adv-h{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap;margin-bottom:14px}
+.adv-feed{display:inline-flex;align-items:center;gap:8px;font:600 11px/1 'JetBrains Mono',monospace;letter-spacing:.14em;text-transform:uppercase;color:var(--accent)}
+.adv-feed i{width:7px;height:7px;border-radius:50%;background:#43e39b;box-shadow:0 0 8px #43e39b;animation:gate-pulse-s 1.6s ease-in-out infinite}
+@keyframes gate-pulse-s{50%{opacity:.35}}
+.adv-h h3{margin:0;font:800 clamp(18px,2vw,22px)/1.2 Archivo,sans-serif}
+.adv-count{margin-left:auto;font:500 12px 'JetBrains Mono',monospace;color:var(--dim)}
+.adv-grid{display:grid;grid-template-columns:1.25fr 1fr 1fr;grid-auto-rows:auto;gap:14px}
+.adv-card{--ac:154,191,255;position:relative;display:flex;flex-direction:column;gap:10px;padding:18px 18px 16px 22px;border-radius:14px;border:1px solid var(--line);background:linear-gradient(180deg,var(--card),var(--card2));overflow:hidden;transition:transform .25s,border-color .25s,box-shadow .25s}
+.adv-card::before{content:'';position:absolute;left:0;top:0;bottom:0;width:4px;background:rgb(var(--ac));box-shadow:0 0 18px rgba(var(--ac),.7)}
+.adv-card:hover{transform:translateY(-3px);border-color:rgba(var(--ac),.45);box-shadow:0 18px 40px -24px rgba(var(--ac),.55)}
+.adv-card.a-ai{--ac:178,132,255}.adv-card.a-cloud{--ac:56,200,255}.adv-card.a-detect{--ac:255,180,70}.adv-card.a-identity{--ac:67,227,155}
+.adv-card.lead{grid-row:span 2;padding:22px 22px 20px 26px}
+.adv-card header{display:flex;align-items:center;gap:10px;flex-wrap:wrap;font:600 10.5px/1 'JetBrains Mono',monospace;letter-spacing:.08em}
+.adv-id{color:var(--ink2,var(--ink))}
+.adv-area{color:rgb(var(--ac));text-transform:uppercase}
+.adv-st{margin-left:auto;padding:3px 7px;border:1.5px solid #43e39b;border-radius:4px;color:#43e39b;letter-spacing:.18em;transform:rotate(-4deg)}
+.adv-card h4{margin:0;font:800 19px/1.15 Archivo,sans-serif;letter-spacing:-.01em}
+.adv-card.lead h4{font-size:clamp(24px,2.4vw,32px)}
+.adv-card dl{margin:0;display:flex;flex-direction:column;gap:8px}
+.adv-card dl div{display:grid;grid-template-columns:58px 1fr;gap:10px;align-items:baseline}
+.adv-card dt{font:600 10px/1.5 'JetBrains Mono',monospace;letter-spacing:.12em;text-transform:uppercase;color:var(--dim)}
+.adv-card dd{margin:0;font-size:13.5px;line-height:1.45;color:var(--ink2,var(--ink))}
+.adv-card .pf dd{font-weight:700;color:var(--ink)}
+.adv-card.lead dd{font-size:15px}
+.adv-card .adv-f{display:flex;align-items:center;gap:14px;margin-top:auto;padding-top:6px}
+.adv-card .adv-f button{padding:7px 12px;border-radius:8px;border:1px solid rgba(var(--ac),.5);background:rgba(var(--ac),.1);color:var(--ink);font:700 12.5px Inter,sans-serif;cursor:pointer;transition:.2s}
+.adv-card .adv-f button:hover{background:rgba(var(--ac),.2)}
+.adv-card .adv-f a{font:600 12.5px Inter,sans-serif;color:var(--ink);text-decoration:underline;text-underline-offset:3px;text-decoration-color:rgba(var(--ac),.6)}
+@media (max-width:980px){.adv-grid{grid-template-columns:1fr 1fr}.adv-card.lead{grid-column:span 2;grid-row:auto}}
+@media (max-width:640px){.adv-grid{grid-template-columns:1fr}.adv-card.lead{grid-column:auto}.adv-count{margin-left:0}}
+.adv-big{margin-top:auto;padding:16px 16px 14px;border-radius:12px;background:linear-gradient(135deg,rgba(var(--ac),.16),rgba(var(--ac),.03));border:1px solid rgba(var(--ac),.3)}
+.adv-big small{display:block;font:600 10px 'JetBrains Mono',monospace;letter-spacing:.14em;text-transform:uppercase;color:rgb(var(--ac))}
+.adv-big b{display:block;margin-top:6px;font:900 clamp(22px,2.3vw,30px)/1.1 Archivo,sans-serif;letter-spacing:-.01em;color:var(--ink)}
+.adv-big span{display:block;margin-top:4px;font-size:13.5px;color:var(--ink2,var(--ink))}
+.adv-card.lead .adv-f{margin-top:12px}

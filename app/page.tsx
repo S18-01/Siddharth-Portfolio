@@ -13,6 +13,7 @@ import { GuardrailLab } from './labsAI';
 import { BreachLab } from './labsBreach';
 import { KestrelLab } from './labsKestrel';
 import { TollgateLab } from './labsTollgate';
+import { Advisories } from './picks';
 import {
   Award, Bug, CalendarDays, Check, Clock, Cloud, Contrast, Copy, Download, ExternalLink, FileText, GitBranch,
   ArrowUp, ArrowRight, ChevronLeft, Layers, Music, ChevronRight, CornerDownLeft, Globe, Search, GraduationCap, MapPin, Menu, MessageCircle, Moon, Pause, Phone, Plane, Radar, RotateCcw, ScanSearch, Send, ShieldCheck, Star, Sun, Target, Terminal as TerminalIcon, User, Video, X, ZoomIn, ZoomOut,
@@ -1794,6 +1795,7 @@ export default function Home() {
       <section className="band alt" id="projects">
         <div className="wrap">
           <SectionHead n="05" label="Selected work" sub="AI security, identity, cloud, offensive and application security projects, each with code you can check.">Built. Tested. <em>Verified.</em></SectionHead>
+          <Advisories clearance={null} projects={projects} onOpen={setCaseIdx} />
           <div className="stabs ptabs reveal" role="tablist" aria-label="Filter projects by area">{projTabs.map(t => <button key={t} role="tab" aria-selected={projTab === t} className={projTab === t ? 'on' : ''} onClick={() => setProjTab(t)}>{t}<span>{projects.filter(p => inProjTab(p.domains, t, p.combo)).length}</span></button>)}</div>
           <div className="g3">
             {projects.map(p => (
