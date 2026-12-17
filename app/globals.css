@@ -1843,3 +1843,14 @@ html[data-theme="light"] .ks-ring::before{background:#fff}
 html[data-theme="light"] .tg-diff{background:rgba(15,23,42,.05)}
 html[data-theme="light"] .tg-diff .add,html[data-theme="light"] .tg-tile.elite em{color:#15803d}
 html[data-theme="light"] .tg-diff .del{color:#b91c1c}
+/* ================= declassified section titles ================= */
+.sh.sh h2 .w{position:relative;display:inline-block;animation:none!important;opacity:1!important;transform:none!important;filter:none!important}
+.sh h2 .w::after{content:'';position:absolute;left:-.05em;right:-.05em;top:.1em;bottom:.02em;background:#04060c;border-radius:2px;box-shadow:inset 0 0 0 1px rgba(255,255,255,.04);transform-origin:100% 50%;transition:transform .55s cubic-bezier(.75,0,.2,1) calc(.3s + var(--i) * 170ms)}
+.sh.in h2 .w::after{transform:scaleX(0)}
+.sh h2{position:relative}
+.sh h2::after{content:'CLEARED';position:absolute;right:-.4em;top:-.7em;font:800 11px/1 'JetBrains Mono',monospace;letter-spacing:.22em;color:#43e39b;border:1.5px solid currentColor;padding:4px 7px 4px 9px;border-radius:4px;background:rgba(67,227,155,.06);transform:rotate(9deg) scale(1.8);opacity:0;transition:opacity .25s 1.25s,transform .45s cubic-bezier(.2,1.7,.4,1) 1.25s;pointer-events:none}
+.sh.in h2::after{opacity:.9;transform:rotate(9deg) scale(1)}
+html[data-theme="light"] .sh h2::after{color:#15803d}
+@media (prefers-reduced-motion:reduce){.sh h2 .w::after{display:none}.sh h2::after{transition:none}}
+@media (max-width:700px){.sh h2::after{font-size:9px;right:0;top:-1.1em}}
+.sh h2 .w::after{background:#000;box-shadow:inset 0 0 0 1px rgba(143,179,230,.22),0 0 0 1px rgba(0,0,0,.4)}
