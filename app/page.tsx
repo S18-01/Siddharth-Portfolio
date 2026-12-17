@@ -143,6 +143,13 @@ const projects = [
     security: ['Policy-as-code release gate', 'SAST, secrets, IaC, image scanning', 'Expiring risk exceptions', 'Keyless image signing', 'SBOM + SLSA provenance', 'Kyverno admission control', 'Pod Security restricted', 'DORA metrics'] },
 ];
 
+// action tag for each experience bullet, shown like a log level
+const ops: Record<string, string[]> = {
+  'Security Engineer': ['HARDEN', 'SCAN', 'PRIORITIZE', 'INVESTIGATE', 'VERIFY', 'AUTOMATE'],
+  'Cybersecurity Intern': ['IAM AUDIT', 'RECON', 'TRAFFIC', 'CLOUD AUDIT'],
+  'Cybersecurity Research Assistant': ['ASSESS', 'TEST', 'AUTOMATE', 'REPORT'],
+};
+
 const experience = [
   {
     role: 'Security Engineer', org: 'Cognizant', mark: 'C', place: 'Hyderabad, India', date: 'Jan 2023 – Dec 2024', length: '2 yrs', kind: 'Full-time', featured: true,
@@ -1897,7 +1904,8 @@ export default function Home() {
                   </div>
                 </div>
                 <div className="jr">
-                  <ul>{e.points.map((pt, i) => <li key={i}>{pt}</li>)}</ul>
+                  <div className="logh" aria-hidden="true"><span>$ tail ~/experience/{e.org.split(' ')[0].toLowerCase()}.log</span><span>{e.date}</span></div>
+                  <ul className="xlog">{e.points.map((pt, i) => <li key={i}><span className="op">{(ops[e.role] ?? [])[i] ?? 'NOTE'}</span><span>{pt}</span></li>)}</ul>
                   <div className="tags">{e.tools.map(t => <span key={t}>{t}</span>)}</div>
                 </div>
               </article>
