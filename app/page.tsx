@@ -236,6 +236,13 @@ const achievements = [
   { title: 'Best Team Lead · Cognizant', detail: 'Recognized for coordinating security operations and team performance.', date: 'Recognition' },
 ];
 
+const issuer: Record<string, string> = {
+  'Certified Professional Penetration Tester (eCPPT)': 'INE Security',
+  'Google Cybersecurity Professional Certificate': 'Google · Coursera',
+  'CompTIA Security+': 'CompTIA',
+  'AWS Certified Security – Specialty': 'Amazon Web Services',
+};
+
 const certifications = [
   { title: 'Certified Professional Penetration Tester (eCPPT)', status: 'Certification' },
   { title: 'Google Cybersecurity Professional Certificate', status: 'Coursera' },
@@ -1914,7 +1921,14 @@ export default function Home() {
               {achievements.map(a => <div className="mini" key={a.title}><div className="ico"><Award strokeWidth={1.7} /></div><div><span className="d">{a.date}</span><h3>{a.title}</h3><p>{a.detail}</p></div></div>)}
             </div></div>
             <div className="reveal"><h3 className="rech"><span className="rech-i"><ShieldCheck strokeWidth={1.8} /></span>Certifications<span className="rech-n">{String(certifications.length).padStart(2, '0')}</span><span className="rech-line" /></h3><div className="stackv">
-              {certifications.map(c => <div className="mini" key={c.title}><div className="ico"><ShieldCheck strokeWidth={1.7} /></div><div><h3>{c.title}</h3><p>{c.status}</p></div></div>)}
+              <div className="creds">{certifications.map(c => { const pending = /progress/i.test(c.status); return (
+                <div className={'cred' + (pending ? ' pend' : '')} key={c.title}>
+                  <span className="cred-iss">{issuer[c.title] ?? c.status}</span>
+                  <b>{c.title}</b>
+                  <span className="cred-st">{pending ? 'Pending exam' : 'Earned'}</span>
+                  <i className="cred-holo" aria-hidden="true" />
+                </div>
+              ); })}</div>
             </div></div>
           </div>
           <div className="edu reveal" id="education">
