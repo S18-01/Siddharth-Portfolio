@@ -1,6 +1,6 @@
 'use client';
 
-import { Fragment, isValidElement, useEffect, useMemo, useRef, useState } from 'react';
+import { Fragment, isValidElement, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { CSSProperties, PointerEvent as ReactPointerEvent, ReactNode } from 'react';
 import { Globe3D, NetMap, SkillOrbit } from './three';
 import { FirewallMessage, KubeHarden, SiteAudit, TriageChallenge } from './labs';
@@ -13,6 +13,7 @@ import { GuardrailLab } from './labsAI';
 import { BreachLab } from './labsBreach';
 import { KestrelLab } from './labsKestrel';
 import { TollgateLab } from './labsTollgate';
+import { CartoonMe, Statement, TopPicks, Turntable } from './cinema';
 import {
   Award, Bug, CalendarDays, Check, Clock, Cloud, Contrast, Copy, Download, ExternalLink, FileText, GitBranch,
   ArrowUp, ArrowRight, ChevronLeft, Layers, Music, ChevronRight, CornerDownLeft, Globe, Search, GraduationCap, MapPin, Menu, MessageCircle, Moon, Pause, Phone, Plane, Radar, RotateCcw, ScanSearch, Send, ShieldCheck, Star, Sun, Target, Terminal as TerminalIcon, User, Video, X, ZoomIn, ZoomOut,
@@ -42,7 +43,6 @@ const calendlyUrl = '';
 // It can only send emails to your own inbox, so it is safe to keep in the code.
 const notifyKey = '74cae2f4-e697-444f-b579-c57ace5ba1ac';
 // Optional: drop a short video of you turning around at public/hero/turnaround.mp4
-const turnaroundVideo = '/hero/turnaround.mp4';
 
 const navigation = ['About', 'Edge', 'Focus', 'Skills', 'Projects', 'Lab', 'Experience', 'Recognition', 'Contact'];
 const marquee = ['Splunk', 'Elastic Stack', 'Burp Suite', 'Metasploit', 'Nessus', 'Nmap', 'Wireshark', 'MITRE ATT&CK', 'AWS', 'Kubernetes', 'Docker', 'Terraform', 'GitHub Actions', 'Trivy', 'Python', 'PowerShell', 'Kali Linux', 'AWS Lambda'];
@@ -1288,7 +1288,7 @@ export default function Home() {
   const [labArea, setLabArea] = useState('All');
   const [recOpen, setRecOpen] = useState(false);
   useEffect(() => { document.documentElement.classList.toggle('rec-open', recOpen); }, [recOpen]);
-  const [aboutMode, setAboutMode] = useState<'photo' | 'badge' | 'particles'>('photo');
+  const [aboutMode, setAboutMode] = useState<'cartoon' | 'photo' | 'badge' | 'particles'>('cartoon');
   const orbitTools = useMemo(() => {
     const pick = ['Burp Suite', 'Metasploit', 'Nmap', 'Nessus', 'Wireshark', 'OWASP Top 10', 'Splunk', 'Elastic Stack (ELK)', 'MITRE ATT&CK', 'Incident Response', 'AWS', 'Kubernetes', 'Docker', 'Terraform', 'GitHub Actions', 'Trivy', 'Python', 'Bash', 'PowerShell', 'Lambda', 'CloudWatch', 'Grafana'];
     return pick.map(n => ({ name: n, dom: skills.find(g => g.items.includes(n))?.dom ?? 'Tools' }));
@@ -1302,7 +1302,6 @@ export default function Home() {
   const [step, setStep] = useState(0);
   const [shown, setShown] = useState(0);
   const [fading, setFading] = useState(false);
-  const [videoOk, setVideoOk] = useState(false);
   const [deg, setDeg] = useState(0);
   const [spinAuto, setSpinAuto] = useState(false);
   const spinAutoRef = useRef(false);
@@ -1311,7 +1310,8 @@ export default function Home() {
   const heroRef = useRef<HTMLElement>(null);
   const stageRef = useRef<HTMLDivElement>(null);
   const barRef = useRef<HTMLElement>(null);
-  const videoRef = useRef<HTMLVideoElement>(null);
+  const turnFn = useRef<((deg: number) => void) | null>(null);
+  const registerTurn = useCallback((fn: (deg: number) => void) => { turnFn.current = fn; fn(0); }, []);
   const navRef = useRef<HTMLElement>(null);
   const linksRef = useRef<HTMLElement>(null);
   const [active, setActive] = useState('home');
@@ -1450,8 +1450,7 @@ export default function Home() {
       barRef.current?.style.setProperty('--p', (p * 100).toFixed(1) + '%');
       setDeg(Math.round(angle));
       setStep(Math.min(roles.length - 1, Math.floor(turnP * roles.length * 0.999)));
-      const v = videoRef.current;
-      if (v && v.duration) v.currentTime = turnP * (v.duration - 0.05);
+      turnFn.current?.(total);
     };
     const tick = () => {
       const d = target - cur;
@@ -1646,10 +1645,7 @@ export default function Home() {
           <div className="spot" aria-hidden="true" />
           <div className="ring" aria-hidden="true" />
           <div className="floor" aria-hidden="true" />
-          <video ref={videoRef} className="vid" src={turnaroundVideo} muted playsInline preload="auto"
-            onLoadedData={() => setVideoOk(true)} onError={() => setVideoOk(false)}
-            style={{ display: videoOk ? 'block' : 'none' }} aria-hidden="true" />
-          {!videoOk && <Spinner />}
+          <Turntable register={registerTurn} />
           <div className="shade" aria-hidden="true" />
 
           <div className="hi">
@@ -1708,10 +1704,11 @@ export default function Home() {
       <section className="band alt" id="about">
         <div className="wrap about">
           <div className="pv-modes-wrap reveal">
+            {aboutMode === 'cartoon' && <CartoonMe />}
             {aboutMode === 'photo' && <ProfileVisual />}
             {aboutMode === 'badge' && <HoloBadge img={portraitFront} name={fullName} li={linkedinUrl} />}
             {aboutMode === 'particles' && <div className="pv-part"><ParticlePortrait img={portraitFront} /><span className="g3d-hint">Move your mouse over me</span></div>}
-            <div className="pv-modes" role="tablist" aria-label="Portrait style">{(['photo', 'badge', 'particles'] as const).map(m => <button key={m} role="tab" aria-selected={aboutMode === m} className={aboutMode === m ? 'on' : ''} onClick={() => setAboutMode(m)}>{m === 'photo' ? 'Photo' : m === 'badge' ? 'ID badge' : 'Particles'}</button>)}</div>
+            <div className="pv-modes" role="tablist" aria-label="Portrait style">{(['cartoon', 'photo', 'badge', 'particles'] as const).map(m => <button key={m} role="tab" aria-selected={aboutMode === m} className={aboutMode === m ? 'on' : ''} onClick={() => setAboutMode(m)}>{m === 'cartoon' ? '3D me' : m === 'photo' ? 'Photo' : m === 'badge' ? 'ID badge' : 'Particles'}</button>)}</div>
           </div>
           <div className="reveal">
             <div className="sh-tag"><span className="sh-n">01</span>About me</div>
@@ -1739,6 +1736,10 @@ export default function Home() {
         </div>
       </section>
 
+      <section className="stmt-band" aria-label="In one line">
+        <div className="wrap"><Statement kicker="How I work">I test like an attacker, fix like an engineer, and then <em>prove</em> the fix holds.</Statement></div>
+      </section>
+
       <section className="band why has-net" id="edge">
         <NetMap />
         <div className="wrap">
@@ -1749,9 +1750,9 @@ export default function Home() {
             <div><b>M.Eng</b><span>Cybersecurity · University of Maryland</span></div>
             <div><b>6 roles</b><span>Security · Pentest · SOC · Cloud · DevSecOps · AppSec</span></div>
           </div>
-          <div className="whys">
+          <div className="whys estack">
             {strengths.map((x, i) => { const Icon = x.icon; return (
-              <article className={'wcard reveal' + (i === 0 ? ' lead' : '')} key={x.title}>
+              <article className={'wcard reveal' + (i === 0 ? ' lead' : '')} key={x.title} style={{ '--k': i } as CSSProperties}>
                 <div className="wtop"><div className="ico"><Icon strokeWidth={1.7} /></div><span className="wn">EDGE · 0{i + 1}</span></div>
                 <h3>{x.title}</h3>
                 <p>{x.text}</p>
@@ -1791,27 +1792,35 @@ export default function Home() {
         </div>
       </section>
 
+      <section className="stmt-band" aria-label="In one line">
+        <div className="wrap"><Statement kicker="Selected work">Ten builds. Every one ships with a live demo, the code, and the <em>numbers</em> to back it.</Statement></div>
+      </section>
+
       <section className="band alt" id="projects">
         <div className="wrap">
           <SectionHead n="05" label="Selected work" sub="AI security, identity, cloud, offensive and application security projects, each with code you can check.">Built. Tested. <em>Verified.</em></SectionHead>
-          <div className="stabs ptabs reveal" role="tablist" aria-label="Filter projects by area">{projTabs.map(t => <button key={t} role="tab" aria-selected={projTab === t} className={projTab === t ? 'on' : ''} onClick={() => setProjTab(t)}>{t}<span>{projects.filter(p => inProjTab(p.domains, t, p.combo)).length}</span></button>)}</div>
-          <div className="g3">
-            {projects.map(p => (
-              <article className="box reveal" data-hide={inProjTab(p.domains, projTab, p.combo) ? undefined : ''} key={p.title}>
-                <div className="ptop"><span>{p.tag}</span><span>{p.number}</span></div>
-                <div className="pdoms">{p.domains.map(d => <span key={d}>{d}</span>)}</div>
-                <h3>{p.title}</h3>
-                <ul>{p.points.map((pt, i) => <li key={i}>{pt}</li>)}</ul>
-                <div className="tags">{p.stack.map(s => <span key={s}>{s}</span>)}</div>
-                <div className="plinks">
-                  <button className="csbtn" onClick={() => setCaseIdx(projects.indexOf(p))}>Read case study<ArrowRight size={15} /></button>
-                  {p.live && <a href={p.live} target="_blank" rel="noopener noreferrer">Live ↗</a>}
-                  {p.repo && <a href={p.repo} target="_blank" rel="noopener noreferrer"><Brand name="github" size={14} />Code</a>}
-                  {'demo' in p && p.demo && <a href={p.demo} onClick={e => { e.preventDefault(); setTwinOpen(true); }}>Interactive demo</a>}
-                </div>
-              </article>
-            ))}
-          </div>
+          <TopPicks projects={projects} onOpen={setCaseIdx} />
+          <details className="tp-all">
+            <summary><span>Browse all 10 with full details and filters</span><ArrowRight size={16} /></summary>
+            <div className="stabs ptabs reveal" role="tablist" aria-label="Filter projects by area">{projTabs.map(t => <button key={t} role="tab" aria-selected={projTab === t} className={projTab === t ? 'on' : ''} onClick={() => setProjTab(t)}>{t}<span>{projects.filter(p => inProjTab(p.domains, t, p.combo)).length}</span></button>)}</div>
+            <div className="g3">
+              {projects.map(p => (
+                <article className="box reveal" data-hide={inProjTab(p.domains, projTab, p.combo) ? undefined : ''} key={p.title}>
+                  <div className="ptop"><span>{p.tag}</span><span>{p.number}</span></div>
+                  <div className="pdoms">{p.domains.map(d => <span key={d}>{d}</span>)}</div>
+                  <h3>{p.title}</h3>
+                  <ul>{p.points.map((pt, i) => <li key={i}>{pt}</li>)}</ul>
+                  <div className="tags">{p.stack.map(s => <span key={s}>{s}</span>)}</div>
+                  <div className="plinks">
+                    <button className="csbtn" onClick={() => setCaseIdx(projects.indexOf(p))}>Read case study<ArrowRight size={15} /></button>
+                    {p.live && <a href={p.live} target="_blank" rel="noopener noreferrer">Live ↗</a>}
+                    {p.repo && <a href={p.repo} target="_blank" rel="noopener noreferrer"><Brand name="github" size={14} />Code</a>}
+                    {'demo' in p && p.demo && <a href={p.demo} onClick={e => { e.preventDefault(); setTwinOpen(true); }}>Interactive demo</a>}
+                  </div>
+                </article>
+              ))}
+            </div>
+          </details>
         </div>
       </section>
 
