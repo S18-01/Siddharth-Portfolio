@@ -1311,6 +1311,16 @@ export default function Home() {
   const [palOpen, setPalOpen] = useState(false);
   const [introOn, setIntroOn] = useState(true);
   const [introReplay, setIntroReplay] = useState(false);
+  const [pillOn, setPillOn] = useState(true);
+  const [pillTop, setPillTop] = useState(110);
+  useEffect(() => {
+    const upd = () => {
+      const nav = document.querySelector('header.nav'); if (nav) setPillTop(Math.round(nav.getBoundingClientRect().bottom + 14));
+      setPillOn(window.scrollY < window.innerHeight * 0.6);
+    };
+    upd(); window.addEventListener('scroll', upd, { passive: true }); window.addEventListener('resize', upd);
+    return () => { window.removeEventListener('scroll', upd); window.removeEventListener('resize', upd); };
+  }, []);
   const [booted, setBooted] = useState(false);
   const [caseIdx, setCaseIdx] = useState<number | null>(null);
   const [skillTab, setSkillTab] = useState('All');
@@ -1625,7 +1635,6 @@ export default function Home() {
             {navLinks()}
           </nav>
           <div className="nav-r">
-            <button className="kbtn intro-btn" onClick={() => { setMenuOpen(false); setMusicOpen(false); setChatOpen(false); setIntroReplay(true); setIntroOn(true); }} aria-label="Watch my video intro" title="Watch my video intro"><svg viewBox="0 0 24 24" width="13" height="13" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z" /></svg><span>Intro</span></button>
             <button className="kbtn" onClick={() => setPalOpen(true)} aria-label="Quick actions (Ctrl K)" title="Quick actions (Ctrl K)"><Search size={15} /><KeyHint /></button>
             <button className={'kbtn mus' + (musicOpen ? ' on' : '')} onClick={() => { setChatOpen(false); setMusicOpen(o => !o); }} aria-label="Music player" aria-expanded={musicOpen} title="Music"><Music size={15} /></button>
             <ThemeSwitch theme={theme} setTheme={setTheme} />
@@ -1675,6 +1684,9 @@ export default function Home() {
       )}
       <ResumeViewer open={resumeOpen} onClose={() => setResumeOpen(false)} onHire={openHire} onSchedule={openSchedule} />
 
+      <button className={'intro-pill' + (pillOn ? ' on' : '')} style={{ top: pillTop }} onClick={() => { setMenuOpen(false); setMusicOpen(false); setChatOpen(false); setIntroReplay(true); setIntroOn(true); }} aria-label="Watch my video intro" tabIndex={pillOn ? 0 : -1}>
+        <span className="ip-ic" aria-hidden="true"><svg viewBox="0 0 24 24" width="12" height="12" fill="currentColor"><path d="M8 5v14l11-7z" /></svg></span>Watch intro<em>0:30</em>
+      </button>
       <section className="hero" id="home" ref={heroRef}>
         <div className="stage" ref={stageRef}>
           <div className="grid-bg" aria-hidden="true" />

@@ -2639,3 +2639,14 @@ html[data-theme=light] .kbtn.intro-btn{color:#2747a8;background:linear-gradient(
 .intro-fade .intro-bg{opacity:0;transition:opacity .2s}
 /* keep the Intro button small so the menu links still fit beside it */
 @media(max-width:1599px){.nav-r .kbtn.intro-btn{width:40px;padding:0;justify-content:center}.nav-r .kbtn.intro-btn span{display:none}.nav-r .kbtn.intro-btn svg{width:14px;height:14px}}
+/* "Watch intro" pill: top-left under the menu bar, only while on the first screen */
+.intro-pill{position:fixed;left:max(18px,calc((100vw - 1320px)/2));z-index:40;display:inline-flex;align-items:center;gap:9px;height:38px;padding:0 14px 0 6px;border-radius:999px;border:1px solid rgba(124,160,255,.38);background:linear-gradient(135deg,rgba(40,62,130,.55),rgba(60,40,120,.45));backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);color:#e6eeff;font:700 13px/1 Inter,system-ui,sans-serif;cursor:pointer;opacity:0;transform:translateY(-6px);pointer-events:none;transition:opacity .3s,transform .3s,border-color .2s}
+.intro-pill.on{opacity:1;transform:none;pointer-events:auto}
+.intro-pill:hover{border-color:rgba(170,195,255,.75)}
+.intro-pill .ip-ic{display:grid;place-items:center;width:26px;height:26px;border-radius:50%;background:#fff;color:#1d2f6b}
+.intro-pill .ip-ic svg{margin-left:2px}
+.intro-pill em{font-style:normal;font-weight:600;opacity:.6;font-variant-numeric:tabular-nums}
+html[data-theme=light] .intro-pill{color:#1d2f6b;background:rgba(255,255,255,.75);border-color:rgba(70,110,230,.35)}
+html[data-theme=light] .intro-pill .ip-ic{background:#2d4fc4;color:#fff}
+@media(max-width:760px){.intro-pill{height:34px;font-size:12px}}
+@media(max-width:760px){.intro-pill{display:none}}
