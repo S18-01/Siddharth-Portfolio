@@ -18,7 +18,7 @@ export const metadata: Metadata = {
 export const viewport: Viewport = { themeColor: '#070c17' };
 
 // Runs before first paint: restores the saved theme and skips the opening for returning visitors this session
-const themeScript = `(function(){var d=document.documentElement;try{var t=localStorage.getItem('sm-theme');d.dataset.theme=(t==='light'||t==='graphite')?t:'dark';if(sessionStorage.getItem('sm-booted'))d.dataset.seen='1'}catch(e){d.dataset.theme='dark'}})()`;
+const themeScript = `(function(){try{if(!sessionStorage.getItem('sm-intro')&&!sessionStorage.getItem('sm-booted')&&!matchMedia('(prefers-reduced-motion: reduce)').matches&&!/[?&]nointro/.test(location.search))document.documentElement.dataset.intro='1'}catch(e){}var d=document.documentElement;try{var t=localStorage.getItem('sm-theme');d.dataset.theme=(t==='light'||t==='graphite')?t:'dark';if(sessionStorage.getItem('sm-booted'))d.dataset.seen='1'}catch(e){d.dataset.theme='dark'}})()`;
 
 const personLd = {
   '@context': 'https://schema.org',

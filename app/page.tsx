@@ -2,7 +2,8 @@
 
 import { Fragment, isValidElement, useEffect, useMemo, useRef, useState } from 'react';
 import type { CSSProperties, PointerEvent as ReactPointerEvent, ReactNode } from 'react';
-import { Globe3D, NetMap, SkillOrbit } from './three';
+import { Globe3D, NetMap } from './three';
+import { SkillSphere } from './skillSphere';
 import { FirewallMessage, KubeHarden, SiteAudit, TriageChallenge } from './labs';
 import { AttackChain, BreachSim, BrowserKnows, HoloBadge, ParticlePortrait, PasswordVault } from './labs2';
 import { HackSandbox, RecruiterMode } from './labs3';
@@ -13,8 +14,18 @@ import { GuardrailLab } from './labsAI';
 import { BreachLab } from './labsBreach';
 import { KestrelLab } from './labsKestrel';
 import { TollgateLab } from './labsTollgate';
+import { Scene3D } from './scene3d';
+import { projectScenes } from './projScenes';
+import { SkillCard } from './skillCards';
+import { FocusDeck } from './focusDeck';
+import { LabConsole, LabHive, LabModal } from './labGrid';
+import { EduLine, RecWall } from './recognition';
+import { IntroVideo } from './intro';
+
+// the two strongest points shown on each project card (the case study keeps all of them)
+const keyPoints: Record<string, number[]> = { 'Cyber Incident Classification': [0, 2], 'ZeroTrust-AuthGuard': [0, 2] };
 import {
-  Award, Bug, CalendarDays, Check, Clock, Cloud, Contrast, Copy, Download, ExternalLink, FileText, GitBranch,
+  Award, Briefcase, Bug, CalendarDays, Check, Clock, Cloud, Contrast, Copy, Download, ExternalLink, FileText, GitBranch,
   ArrowUp, ArrowRight, ChevronLeft, Layers, Music, ChevronRight, CornerDownLeft, Globe, Search, GraduationCap, MapPin, Menu, MessageCircle, Moon, Pause, Phone, Plane, Radar, RotateCcw, ScanSearch, Send, ShieldCheck, Star, Sun, Target, Terminal as TerminalIcon, User, Video, X, ZoomIn, ZoomOut,
 } from 'lucide-react';
 
@@ -87,6 +98,23 @@ const labDemos: { t: string; d: string[]; c?: boolean }[] = [
   { t: 'CloudAttack-Chain', d: ['AI Security', 'Cloud Security', 'Offensive Security', 'AppSec'], c: true },
   { t: 'AgentTrust-Gateway', d: ['AI Security', 'Cloud Security', 'Offensive Security', 'AppSec', 'DevSecOps'], c: true },
   { t: 'SupplyChain-Sentinel', d: ['DevSecOps', 'AppSec', 'Cloud Security'] },
+];
+const labHints = [
+  'Run a live check of the security headers this site sends',
+  'Five alerts hit the queue: triage them in order',
+  'Switch on controls and lock down a Kubernetes cluster',
+  'Walk through a pentest end to end, stage by stage',
+  'Watch a 7-second incident: spot, isolate, fix',
+  'See how long a GPU rig needs to crack a password',
+  'See the fingerprint any site can read from your browser',
+  'Bypass a fake login, then switch on the fix',
+  'Paste email headers and check them like a SOC analyst',
+  'Run my Sigma detection rules against sample logs',
+  'Apply defenses and watch attack paths to the vault close',
+  'Test prompt injections against my LLM guardrail engine',
+  'Play an AI-to-cloud attack and see where it gets stopped',
+  'Watch my control plane catch tricked AI agent calls',
+  'Stop an unsafe build before it reaches the cluster',
 ];
 const labAreaTabs = ['All', 'AI Security', 'AppSec', 'Cloud Security', 'Offensive Security', 'DevSecOps', 'Defense & SOC', COMBINED];
 // the combined tab lists only projects built to span every area (c = true)
@@ -1281,19 +1309,18 @@ export default function Home() {
   const [resumeOpen, setResumeOpen] = useState(false);
   const [teaser, setTeaser] = useState(false);
   const [palOpen, setPalOpen] = useState(false);
+  const [introOn, setIntroOn] = useState(true);
+  const [introReplay, setIntroReplay] = useState(false);
   const [booted, setBooted] = useState(false);
   const [caseIdx, setCaseIdx] = useState<number | null>(null);
   const [skillTab, setSkillTab] = useState('All');
   const [projTab, setProjTab] = useState('All');
   const [labTab, setLabTab] = useState(0);
+  const [labOpen, setLabOpen] = useState(false);
   const [labArea, setLabArea] = useState('All');
   const [recOpen, setRecOpen] = useState(false);
   useEffect(() => { document.documentElement.classList.toggle('rec-open', recOpen); }, [recOpen]);
   const [aboutMode, setAboutMode] = useState<'photo' | 'badge' | 'particles'>('photo');
-  const orbitTools = useMemo(() => {
-    const pick = ['Burp Suite', 'Metasploit', 'Nmap', 'Nessus', 'Wireshark', 'OWASP Top 10', 'Splunk', 'Elastic Stack (ELK)', 'MITRE ATT&CK', 'Incident Response', 'AWS', 'Kubernetes', 'Docker', 'Terraform', 'GitHub Actions', 'Trivy', 'Python', 'Bash', 'PowerShell', 'Lambda', 'CloudWatch', 'Grafana'];
-    return pick.map(n => ({ name: n, dom: skills.find(g => g.items.includes(n))?.dom ?? 'Tools' }));
-  }, []);
   const [toastMsg, setToastMsg] = useState('');
   const [musicOpen, setMusicOpen] = useState(false);
   const toastT = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -1415,8 +1442,12 @@ export default function Home() {
       const right = navR.getBoundingClientRect().left + menuW, left = logo.getBoundingClientRect().left;
       const avail = (logoW: number) => right - (left + logoW) - 40;
       const full = need.logo || logo.getBoundingClientRect().width, small = mk.getBoundingClientRect().width;
-      root.classList.toggle('nav-compact', need.links > avail(full) && need.links <= avail(small));
-      root.classList.toggle('nav-tight', need.links > avail(small));
+      // hysteresis: once switched, only switch back with a clear margin, so the bar never flips back and forth (shaking)
+      const pad = 28, wasTight = root.classList.contains('nav-tight'), wasCompact = root.classList.contains('nav-compact');
+      const tight = wasTight ? need.links > avail(small) - pad : need.links > avail(small);
+      const compact = !tight && (wasCompact ? need.links > avail(full) - pad : need.links > avail(full));
+      root.classList.toggle('nav-compact', compact);
+      root.classList.toggle('nav-tight', tight);
     };
     fit();
     const ro = new ResizeObserver(() => requestAnimationFrame(fit)); ro.observe(bar); ro.observe(links);
@@ -1549,6 +1580,7 @@ export default function Home() {
     { group: 'Actions', label: 'Book a call', hint: '15–45 min', icon: <CalendarDays size={16} />, run: openSchedule },
     { group: 'Actions', label: 'View resume', hint: 'PDF', icon: <FileText size={16} />, run: () => setResumeOpen(true) },
     { group: 'Actions', label: 'Message me', icon: <MessageCircle size={16} />, run: () => setChatOpen(true) },
+    { group: 'Actions', label: 'Watch my video intro', icon: <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z" /></svg>, run: () => { setIntroReplay(true); setIntroOn(true); } },
     { group: 'Actions', label: 'Hire me: contact options', icon: <Send size={16} />, run: openHire },
     { group: 'Actions', label: 'Copy email address', hint: email, icon: <Copy size={16} />, run: copyEmail },
     { group: 'Actions', label: 'Save contact card', hint: '.vcf', icon: <User size={16} />, run: () => { saveContact(); toast('Contact card downloaded'); } },
@@ -1569,6 +1601,7 @@ export default function Home() {
     <main>
 
 
+      {introOn && <IntroVideo start={booted} replay={introReplay} onDone={() => setIntroOn(false)} />}
       {!booted && <Boot onDone={() => { setBooted(true); try { sessionStorage.setItem('sm-booted', '1'); } catch { /* */ } document.documentElement.dataset.seen = '1'; }} />}
       <a className="skip-link" href="#about">Skip to content</a>
       <Palette open={palOpen} onClose={() => setPalOpen(false)} cmds={cmds} />
@@ -1592,6 +1625,7 @@ export default function Home() {
             {navLinks()}
           </nav>
           <div className="nav-r">
+            <button className="kbtn intro-btn" onClick={() => { setMenuOpen(false); setMusicOpen(false); setChatOpen(false); setIntroReplay(true); setIntroOn(true); }} aria-label="Watch my video intro" title="Watch my video intro"><svg viewBox="0 0 24 24" width="13" height="13" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z" /></svg><span>Intro</span></button>
             <button className="kbtn" onClick={() => setPalOpen(true)} aria-label="Quick actions (Ctrl K)" title="Quick actions (Ctrl K)"><Search size={15} /><KeyHint /></button>
             <button className={'kbtn mus' + (musicOpen ? ' on' : '')} onClick={() => { setChatOpen(false); setMusicOpen(o => !o); }} aria-label="Music player" aria-expanded={musicOpen} title="Music"><Music size={15} /></button>
             <ThemeSwitch theme={theme} setTheme={setTheme} />
@@ -1601,7 +1635,7 @@ export default function Home() {
         </div>
         <nav className={'mob' + (menuOpen ? ' on' : '')} aria-label="Mobile navigation">
           {navLinks(true)}
-          <div className="mob-extra"><ThemeSwitch theme={theme} setTheme={setTheme} /><button className="kbtn mus show" onClick={() => { setMenuOpen(false); setMusicOpen(true); }} aria-label="Music player"><Music size={15} /><span>Music</span></button></div>
+          <div className="mob-extra"><ThemeSwitch theme={theme} setTheme={setTheme} /><button className="kbtn intro-btn show" onClick={() => { setMenuOpen(false); setMusicOpen(false); setChatOpen(false); setIntroReplay(true); setIntroOn(true); }} aria-label="Watch my video intro"><svg viewBox="0 0 24 24" width="13" height="13" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z" /></svg><span>Watch intro</span></button><button className="kbtn mus show" onClick={() => { setMenuOpen(false); setMusicOpen(true); }} aria-label="Music player"><Music size={15} /><span>Music</span></button></div>
         </nav>
         <span className="prog" aria-hidden="true" />
       </header>
@@ -1767,26 +1801,18 @@ export default function Home() {
       <section className="band alt" id="focus">
         <div className="wrap">
           <SectionHead n="03" label="Core focus" sub="Offense, defense, cloud and automation: one security-first approach.">Areas of <em>focus</em></SectionHead>
-          <div className="g3">
-            {focus.map((f, i) => { const Icon = f.icon; return (
-              <article className="box reveal" key={f.title}>
-                <div className="ptop"><div className="ico"><Icon strokeWidth={1.7} /></div><span>0{i + 1}</span></div>
-                <h3>{f.title}</h3><p>{f.description}</p>
-                <div className="tags">{f.tags.map(x => <span key={x}>{x}</span>)}</div>
-              </article>
-            ); })}
-          </div>
+          <FocusDeck items={focus} />
         </div>
       </section>
 
       <section className="band" id="skills">
         <div className="wrap">
           <SectionHead n="04" label="Technical stack">Technologies I <em>work with</em></SectionHead>
-          <div className="stabs reveal" role="tablist" aria-label="Filter skills">{skillTabs.map(t => <button key={t} role="tab" aria-selected={skillTab === t} className={skillTab === t ? 'on' : ''} onClick={() => setSkillTab(t)}>{t}<span>{t === 'All' ? skills.reduce((n, g) => n + g.items.length, 0) : skills.filter(g => g.dom === t).reduce((n, g) => n + g.items.length, 0)}</span></button>)}</div>
-          <div className="orbit-wrap reveal"><SkillOrbit tools={orbitTools} active={skillTab} /><span className="g3d-hint">Drag to spin · pick a tab to light up those tools</span></div>
-          <div className="sk" key={skillTab}>
+          <div className="stabs reveal" role="tablist" aria-label="Filter skills">{skillTabs.map(t => <button key={t} role="tab" aria-selected={skillTab === t} className={skillTab === t ? 'on' : ''} onClick={() => setSkillTab(t)}>{t}{t !== 'All' && <span>{skills.filter(g => g.dom === t).reduce((n, g) => n + g.items.length, 0)}</span>}</button>)}</div>
+          <div className="orbit-wrap ss-wrap reveal"><SkillSphere groups={skills} active={skillTab} /><span className="g3d-hint">Drag to spin · pick a tab to light up those skills</span></div>
+          <div className={'sk skx-grid' + (skillTab === 'All' ? ' all' : '')} key={skillTab}>
             {skills.filter(g => skillTab === 'All' || g.dom === skillTab).map((g, i) => (
-              <div className="skg in-anim" key={g.name} style={{ animationDelay: `${i * 60}ms` }}><h3><span>0{i + 1}</span>{g.name}</h3><div className="pills">{g.items.map(s => <span className="pill" key={s}>{s}</span>)}</div></div>
+              <SkillCard g={g} i={skills.indexOf(g)} key={g.name} />
             ))}
           </div>
         </div>
@@ -1798,17 +1824,24 @@ export default function Home() {
           <div className="stabs ptabs reveal" role="tablist" aria-label="Filter projects by area">{projTabs.map(t => <button key={t} role="tab" aria-selected={projTab === t} className={projTab === t ? 'on' : ''} onClick={() => setProjTab(t)}>{t}<span>{projects.filter(p => inProjTab(p.domains, t, p.combo)).length}</span></button>)}</div>
           <div className="g3">
             {projects.map(p => (
-              <article className="box reveal" data-hide={inProjTab(p.domains, projTab, p.combo) ? undefined : ''} key={p.title}>
-                <div className="ptop"><span>{p.tag}</span><span>{p.number}</span></div>
-                <div className="pdoms">{p.domains.map(d => <span key={d}>{d}</span>)}</div>
-                <h3>{p.title}</h3>
-                <ul>{p.points.map((pt, i) => <li key={i}>{pt}</li>)}</ul>
-                <div className="tags">{p.stack.map(s => <span key={s}>{s}</span>)}</div>
-                <div className="plinks">
-                  <button className="csbtn" onClick={() => setCaseIdx(projects.indexOf(p))}>Read case study<ArrowRight size={15} /></button>
-                  {p.live && <a href={p.live} target="_blank" rel="noopener noreferrer">Live ↗</a>}
-                  {p.repo && <a href={p.repo} target="_blank" rel="noopener noreferrer"><Brand name="github" size={14} />Code</a>}
-                  {'demo' in p && p.demo && <a href={p.demo} onClick={e => { e.preventDefault(); setTwinOpen(true); }}>Interactive demo</a>}
+              <article className={'box pc2 reveal'} data-hide={inProjTab(p.domains, projTab, p.combo) ? undefined : ''} key={p.title} style={{ '--pa': projectScenes[p.title]?.accent || 'var(--accent)' } as CSSProperties}>
+                <div className="pc2-vis">
+                  {projectScenes[p.title] && <Scene3D def={projectScenes[p.title].def} accent={projectScenes[p.title].accent} />}
+                  <span className="pc2-num">{p.number}</span>
+                  <div className="pc2-doms">{p.domains.map(d => <span key={d}>{d}</span>)}</div>
+                  <span className="pc2-hint">drag to rotate</span>
+                </div>
+                <div className="pc2-body">
+                  <span className="pc2-tag">{p.tag}</span>
+                  <h3>{p.title}</h3>
+                  <ul>{(keyPoints[p.title] || [0, 1]).map(k => p.points[k]).filter(Boolean).map((pt, i) => <li key={i}>{pt}</li>)}</ul>
+                  <div className="pills pc2-pills">{p.stack.map(s => <span className="pill" key={s}>{s}</span>)}</div>
+                  <div className="pc2-links">
+                    <button className="pc2-cs" onClick={() => setCaseIdx(projects.indexOf(p))}>Case study<ArrowRight size={15} /></button>
+                    {p.live && <a className="pc2-ic" href={p.live} target="_blank" rel="noopener noreferrer" aria-label={`${p.title} live demo`}>Live ↗</a>}
+                    {p.repo && <a className="pc2-ic" href={p.repo} target="_blank" rel="noopener noreferrer" aria-label={`${p.title} code on GitHub`}><Brand name="github" size={14} />Code</a>}
+                    {'demo' in p && p.demo && <a className="pc2-ic" href={p.demo} onClick={e => { e.preventDefault(); setTwinOpen(true); }}>Demo</a>}
+                  </div>
                 </div>
               </article>
             ))}
@@ -1819,50 +1852,56 @@ export default function Home() {
       <section className="band" id="lab">
         <div className="wrap">
           <SectionHead n="06" label="Proof lab" sub="Don't take my word for it. Run a real scan, triage live-style alerts, or harden a cluster yourself.">Try my work <em>yourself</em></SectionHead>
-          <div className="stabs ptabs lab-areas reveal" role="tablist" aria-label="Filter demos by area">{labAreaTabs.filter(a => labDemos.some(x => inProjTab(x.d, a, x.c))).map(a => <button key={a} role="tab" aria-selected={labArea === a} className={labArea === a ? 'on' : ''} onClick={() => { setLabArea(a); if (!inProjTab(labDemos[labTab].d, a, labDemos[labTab].c)) setLabTab(labDemos.findIndex(x => inProjTab(x.d, a, x.c))); }}>{a}<span>{labDemos.filter(x => inProjTab(x.d, a, x.c)).length}</span></button>)}</div>
-          <div className="lab-tabs reveal" role="tablist" aria-label="Interactive demos">
-            {labDemos.map((x, k) => inProjTab(x.d, labArea, x.c) && (
-              <button key={x.t} role="tab" aria-selected={labTab === k} className={labTab === k ? 'on' : ''} onClick={() => setLabTab(k)}><span>{String(k + 1).padStart(2, '0')}</span>{x.t}</button>
-            ))}
-          </div>
-          <div className="pdoms lab-doms">{labDemos[labTab].d.map(d => <span key={d}>{d}</span>)}</div>
-          <div className="lab-panel" key={labTab}>
-            {labTab === 0 && <SiteAudit />}
-            {labTab === 1 && <TriageChallenge />}
-            {labTab === 2 && <KubeHarden />}
-            {labTab === 3 && <AttackChain />}
-            {labTab === 4 && <BreachSim onBook={openSchedule} />}
-            {labTab === 5 && <PasswordVault />}
-            {labTab === 6 && <BrowserKnows />}
-            {labTab === 7 && <HackSandbox />}
-            {labTab === 8 && <PhishAnalyzer />}
-            {labTab === 9 && <SigmaLab />}
-            {labTab === 11 && <GuardrailLab />}
-            {labTab === 12 && <BreachLab />}
-            {labTab === 13 && <KestrelLab />}
-            {labTab === 14 && <TollgateLab />}
-            {labTab === 10 && (
-              <div className="lab-twin">
-                <p className="lab-lead">From my <b>RedForge X</b> project: an attack-path model of a sample network. <b>Apply a defense and watch which routes to the vault close</b>, and how the exposure score drops.</p>
-                <iframe src="/threat-twin.html" title="RedForge X Threat Twin, interactive simulation with sample data" loading="lazy" />
-                <button className="btn ghost" onClick={() => setTwinOpen(true)}><Layers size={16} />Open full screen</button>
-              </div>
-            )}
-          </div>
-          <div className="verify reveal">
-            <div className="verify-l"><b>Verify my security yourself</b><span>Independent graders, run live against this site. Nothing here is self-reported.</span></div>
-            <div className="verify-r">
-              {[
+          <div className="le reveal">
+            <div className="le-bg" aria-hidden="true"><i className="le-floor" /><i className="le-beam" /></div>
+            <LabConsole count={labDemos.length} />
+            <div className="lx-areas lg-areas" role="tablist" aria-label="Filter demos by area">{labAreaTabs.filter(a => labDemos.some(x => inProjTab(x.d, a, x.c))).map(a => <button key={a} role="tab" aria-selected={labArea === a} className={labArea === a ? 'on' : ''} onClick={() => { setLabArea(a); if (!inProjTab(labDemos[labTab].d, a, labDemos[labTab].c)) setLabTab(labDemos.findIndex(x => inProjTab(x.d, a, x.c))); }}>{a}<span>{labDemos.filter(x => inProjTab(x.d, a, x.c)).length}</span></button>)}</div>
+            <LabHive demos={labDemos} hints={labHints} visible={labDemos.map((_, k) => k).filter(k => inProjTab(labDemos[k].d, labArea, labDemos[k].c))} onOpen={k => { setLabTab(k); setLabOpen(true); }} />
+            <div className="le-audit">
+              <div className="le-audit-h"><span className="le-k">Independent audit</span><b>Verify my security yourself</b><span>Graders run live against this site. Nothing here is self-reported.</span></div>
+              <div className="le-seals">
+                {[
                 ['Mozilla Observatory', 'HTTP security headers', 'https://developer.mozilla.org/en-US/observatory/analyze?host=siddharth-muragundla.vercel.app'],
                 ['securityheaders.com', 'Header grade', 'https://securityheaders.com/?q=siddharth-muragundla.vercel.app&followRedirects=on'],
                 ['SSL Labs', 'TLS configuration', 'https://www.ssllabs.com/ssltest/analyze.html?d=siddharth-muragundla.vercel.app'],
                 ['Security pipeline', 'CodeQL · gitleaks · npm audit', `${githubUrl}/Siddharth-Portfolio/actions/workflows/security.yml`],
                 ['MITRE ATT&CK', 'My detection coverage', 'https://mitre-attack.github.io/attack-navigator/#layerURL=https%3A%2F%2Fsiddharth-muragundla.vercel.app%2Fattack-layer.json'],
-              ].map(([n, d, h]) => (
-                <a key={n} className="verify-a" href={h} target="_blank" rel="noopener noreferrer"><b>{n}</b><span>{d}</span><i>Run ↗</i></a>
-              ))}
+              ].map(([n, d, h], i) => (
+                  <a key={n} className="le-seal" href={h} target="_blank" rel="noopener noreferrer" style={{ '--i': i } as CSSProperties}>
+                    <span className="le-ring" aria-hidden="true"><svg viewBox="0 0 48 48"><circle cx="24" cy="24" r="21" /><circle cx="24" cy="24" r="21" className="arc" /></svg><svg viewBox="0 0 24 24" className="ck" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"><path d="M12 3l8 3v6c0 4.5-3.4 8.3-8 9-4.6-.7-8-4.5-8-9V6l8-3z" /><path d="M8.5 12l2.5 2.5 4.5-5" /></svg></span>
+                    <b>{n}</b><span>{d}</span><i>Run audit ↗</i>
+                  </a>
+                ))}
+              </div>
             </div>
           </div>
+          <LabModal open={labOpen} k={labTab} demos={labDemos} hints={labHints} onClose={() => setLabOpen(false)}
+            onPrev={() => { const v = labDemos.map((_, k) => k).filter(k => inProjTab(labDemos[k].d, labArea, labDemos[k].c)); const i = v.indexOf(labTab); setLabTab(v[(i - 1 + v.length) % v.length]); }}
+            onNext={() => { const v = labDemos.map((_, k) => k).filter(k => inProjTab(labDemos[k].d, labArea, labDemos[k].c)); const i = v.indexOf(labTab); setLabTab(v[(i + 1) % v.length]); }}>
+            <div className="lab-panel" key={labTab}>
+              {labTab === 0 && <SiteAudit />}
+              {labTab === 1 && <TriageChallenge />}
+              {labTab === 2 && <KubeHarden />}
+              {labTab === 3 && <AttackChain />}
+              {labTab === 4 && <BreachSim onBook={openSchedule} />}
+              {labTab === 5 && <PasswordVault />}
+              {labTab === 6 && <BrowserKnows />}
+              {labTab === 7 && <HackSandbox />}
+              {labTab === 8 && <PhishAnalyzer />}
+              {labTab === 9 && <SigmaLab />}
+              {labTab === 11 && <GuardrailLab />}
+              {labTab === 12 && <BreachLab />}
+              {labTab === 13 && <KestrelLab />}
+              {labTab === 14 && <TollgateLab />}
+              {labTab === 10 && (
+                <div className="lab-twin">
+                  <p className="lab-lead">From my <b>RedForge X</b> project: an attack-path model of a sample network. <b>Apply a defense and watch which routes to the vault close</b>, and how the exposure score drops.</p>
+                  <iframe src="/threat-twin.html" title="RedForge X Threat Twin, interactive simulation with sample data" loading="lazy" />
+                  <button className="btn ghost" onClick={() => setTwinOpen(true)}><Layers size={16} />Open full screen</button>
+                </div>
+              )}
+            </div>
+          </LabModal>
         </div>
       </section>
 
@@ -1910,57 +1949,60 @@ export default function Home() {
       <section className="band alt" id="recognition">
         <div className="wrap">
           <SectionHead n="09" label="Recognition">Milestones &amp; <em>credentials</em></SectionHead>
-          <div className="cols">
-            <div className="reveal"><h3 className="rech"><span className="rech-i"><Award strokeWidth={1.8} /></span>Achievements<span className="rech-n">{String(achievements.length).padStart(2, '0')}</span><span className="rech-line" /></h3><div className="stackv">
-              {achievements.map(a => <div className="mini" key={a.title}><div className="ico"><Award strokeWidth={1.7} /></div><div><span className="d">{a.date}</span><h3>{a.title}</h3><p>{a.detail}</p></div></div>)}
-            </div></div>
-            <div className="reveal"><h3 className="rech"><span className="rech-i"><ShieldCheck strokeWidth={1.8} /></span>Certifications<span className="rech-n">{String(certifications.length).padStart(2, '0')}</span><span className="rech-line" /></h3><div className="stackv">
-              {certifications.map(c => <div className="mini" key={c.title}><div className="ico"><ShieldCheck strokeWidth={1.7} /></div><div><h3>{c.title}</h3><p>{c.status}</p></div></div>)}
-            </div></div>
-          </div>
-          <div className="edu reveal" id="education">
-            <div><h3>University of Maryland, College Park</h3><p>Master of Engineering · Cybersecurity</p><span>Coursework and projects in penetration testing, Linux administration, cloud infrastructure and digital forensics.</span></div>
-            <div className="d">Graduated December 2026</div>
-          </div>
-          <div className="edu reveal">
-            <div><h3>Guru Nanak Institutions Technical Campus</h3><p>Bachelor of Technology · Computer Science (Cybersecurity)</p><span>Hyderabad, India</span></div>
-            <div className="d">May 2023</div>
-          </div>
+          <div className="reveal"><RecWall achievements={achievements} certifications={certifications} /></div>
+          <div className="reveal"><EduLine items={[
+            { school: 'Guru Nanak Institutions Technical Campus', degree: 'Bachelor of Technology · Computer Science (Cybersecurity)', note: 'Hyderabad, India', date: 'May 2023' },
+            { school: 'University of Maryland, College Park', degree: 'Master of Engineering · Cybersecurity', note: 'Coursework and projects in penetration testing, Linux administration, cloud infrastructure and digital forensics.', date: 'Graduated December 2026', now: true },
+          ]} /></div>
         </div>
       </section>
 
       <section className="band" id="contact">
         <div className="wrap">
           <SectionHead n="10" label="Let's connect" sub="Open to Security Engineer, Penetration Tester, SOC Analyst, Cloud Security, DevSecOps and AppSec roles, and open to relocation.">Let&apos;s build something <em>secure</em></SectionHead>
-          <div className="contact">
-            <div className="term reveal"><div className="tb"><i /><i /><i /><span>siddharth@sec:~</span></div><Terminal /></div>
-            <div className="reach reveal">
-              <small>Security is not a feature.</small>
-              <strong>It&apos;s a mindset.</strong>
-              <a className="mail" href={`mailto:${email}`}><Brand name="gmail" size={16} />{email}</a>
-              <div className="note"><MapPin />Based in {baseLocation} · open to relocation</div>
-              <div className="note"><Clock />It&apos;s {timeStr} ET for me right now</div>
-              <div className="row">
-                <button className="btn light" onClick={openSchedule}><CalendarDays />Book a call</button>
-                <button className="btn ghost" onClick={() => setChatOpen(true)}><MessageCircle />Message me</button>
-                <a className="btn ghost" href={resume}><FileText />Resume</a>
+          <div className="cx reveal">
+            <div className="cx-chan" aria-hidden="true">
+              <div className="cx-node me"><span className="cx-av"><img src={newPhoto} alt="" /></span><b>Siddharth</b><em><i />Available now</em></div>
+              <div className="cx-wire">
+                <span className="cx-label">Secure channel · ready</span>
+                <span className="cx-line"><i /><i /><i /><i /></span>
+                <span className="cx-lock"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><rect x="5" y="11" width="14" height="10" rx="2" /><path d="M8 11V8a4 4 0 0 1 8 0v3" /></svg></span>
+                <span className="cx-sub">TLS 1.3 · straight to my inbox</span>
               </div>
+              <div className="cx-node you"><span className="cx-av"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="8" r="4" /><path d="M4 21c0-4 4-6 8-6s8 2 8 6" /></svg></span><b>You</b><em>Recruiter · hiring team</em></div>
+            </div>
+            <h3 className="cx-h">Graduated, available and ready to start. <em>Pick how you&apos;d like to connect.</em></h3>
+            <div className="cx-ctas">
+              <button className="cx-btn pri" onClick={openSchedule}><CalendarDays /><b>Book a call</b><em>Pick a time that suits you</em><span className="cx-go">&rarr;</span></button>
+              <button className="cx-btn" onClick={() => setChatOpen(true)}><MessageCircle /><b>Message me</b><em>Quick chat, right here</em><span className="cx-go">&rarr;</span></button>
+              <a className="cx-btn" href={resume}><FileText /><b>Download resume</b><em>One page, PDF</em><span className="cx-go">&rarr;</span></a>
+            </div>
+            <div className="cx-mailrow">
+              <a className="ct-mail" href={`mailto:${email}`}><Brand name="gmail" size={16} />{email}</a>
+              <button className="ct-copy" onClick={e => { const b = e.currentTarget; navigator.clipboard?.writeText(email).then(() => { b.textContent = 'Copied ✓'; setTimeout(() => { b.textContent = 'Copy'; }, 1600); }).catch(() => undefined); }}>Copy</button>
               <Social />
+            </div>
+          </div>
+          <div className="cx-where reveal">
+            <div className="globe-wrap"><Globe3D /></div>
+            <div className="cx-wi">
+              <div className="globe-info">
+              <small className="pc-k">Where I can work</small>
+              <h3>Based in Maryland. <em>Ready to relocate.</em></h3>
+              <p>Open to on-site, hybrid or remote security roles anywhere in the US, including the Bay Area, Seattle, New York, Austin, Boston, Chicago, Atlanta and the DC area.</p>
+              <div className="globe-leg"><span><i className="home" />Home base · Maryland</span><span><i />Relocation-ready hubs</span></div>
+              </div>
+              <div className="ct-stats">
+                <div><Clock /><span><em>My local time</em><b>{timeStr} ET</b></span></div>
+                <div><MapPin /><span><em>Home base</em><b>{baseLocation}</b></span></div>
+                <div><Plane /><span><em>Relocation</em><b>Open anywhere in the US</b></span></div>
+                <div><Briefcase /><span><em>Work style</em><b>On-site · hybrid · remote</b></span></div>
+              </div>
             </div>
           </div>
           <div className="fw-card reveal">
             <div className="fw-head"><small className="pc-k">Secure message</small><h3>Send me a message. <em>Watch it pass my defenses.</em></h3><p>It goes straight to my inbox. The layers are a visual, but the validation and spam trap are real.</p></div>
             <FirewallMessage send={(name, mail, msg) => notify(`Portfolio message from ${name}`, { Name: name, Email: mail, Message: msg }, mail)} />
-          </div>
-          <div className="reach3d reveal">
-            <div className="globe-wrap"><Globe3D /></div>
-            <div className="globe-info">
-              <small className="pc-k">Where I can work</small>
-              <h3>Based in Maryland. <em>Ready to relocate.</em></h3>
-              <p>Open to on-site, hybrid or remote security roles anywhere in the US, including the Bay Area, Seattle, New York, Austin, Boston, Chicago, Atlanta and the DC area.</p>
-              <div className="globe-leg"><span><i className="home" />Home base · Maryland</span><span><i />Relocation-ready hubs</span></div>
-              <span className="g3d-hint">Drag to spin · pinch, double-click or use + to zoom</span>
-            </div>
           </div>
         </div>
       </section>
