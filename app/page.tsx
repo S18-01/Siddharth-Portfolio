@@ -30,7 +30,8 @@ const resumePages = [`/resume/page-1.svg?v=${resumeVersion}`, `/resume/page-2.sv
 const resumeLinks: { href: string; l: number; t: number; w: number; h: number }[][] = [[{"href": "tel:+12403501236", "l": 27.68, "t": 6.7, "w": 12.89, "h": 2.4}, {"href": "mailto:" + email, "l": 41.32, "t": 6.7, "w": 21.3, "h": 2.4}, {"href": "https://www.linkedin.com/in/siddhum", "l": 63.41, "t": 6.7, "w": 6.5, "h": 2.4}, {"href": "https://github.com/S18-01", "l": 70.68, "t": 6.7, "w": 5.53, "h": 2.4}, {"href": "https://siddharth-muragundla.vercel.app/", "l": 76.99, "t": 6.7, "w": 6.71, "h": 2.4}], [{"href": "https://github.com/S18-01/KubeShield-Enterprise", "l": 48.95, "t": 17.9, "w": 5.53, "h": 2.4}, {"href": "https://kube-shield-enterprise.vercel.app/", "l": 55.26, "t": 17.9, "w": 7.85, "h": 2.4}, {"href": "https://github.com/S18-01/RedForge-X", "l": 50.98, "t": 28.55, "w": 5.53, "h": 2.4}, {"href": "https://github.com/S18-01/AWS-Cloud-Security-Infrastructure", "l": 51.19, "t": 39.2, "w": 5.53, "h": 2.4}]]; // clickable areas from the PDF's own links
 const portrait = '/images/siddharth-portrait.png';
 const portraitFront = '/images/portrait-front.webp';
-const portraitBack = '/images/portrait-tone.webp'; // lightly muted, navy-toned to match the background
+const portraitBack = '/images/portrait-tone.webp';
+const newPhoto = '/images/hero-front.webp'; // lightly muted, navy-toned to match the background
 const baseLocation = 'Maryland, USA';
 // Roles from the resume that I'm open to
 const openRoles = ['Security Engineer', 'Penetration Tester', 'SOC Analyst', 'Cloud Security Engineer', 'DevSecOps Engineer', 'Application Security', 'Vulnerability Management', 'Incident Response'];
@@ -398,8 +399,8 @@ function Spinner() {
   return (
     <div className="spin" role="img" aria-label={`Portrait of ${fullName}`}>
       <div className="burst" />
-      <div className="face front"><img src={portraitFront} alt="" draggable={false} /></div>
-      <div className="face back"><img src={portraitBack} alt="" draggable={false} /></div>
+      <div className="face front"><img src="/images/hero-front.webp" alt="" draggable={false} /></div>
+      <div className="face back"><img src="/images/hero-back.webp" alt="" draggable={false} /></div>
     </div>
   );
 }
@@ -649,7 +650,7 @@ const answers: Record<string, { text: string; chips?: Chip[]; card?: CMsg['card'
   experience: { text: '2 years of full-time security engineering, plus an internship and research:\n\n• Security Engineer, Cognizant (Jan 2023 – Dec 2024): assessed 80+ enterprise assets with Nessus/Nmap, Splunk & ELK investigations, MITRE ATT&CK mapping, Python & PowerShell automation\n• Cybersecurity Intern, Nestack (May – Nov 2022): found 10+ AWS IAM & network misconfigurations\n• Cybersecurity Research Assistant, GNITC (2020 – 2022): web app and network security research', chips: [{ label: 'Projects', action: 'projects' }, { label: 'View resume', action: 'resume' }, { label: 'Book a call', action: 'book' }] },
   projects: { text: 'A few things I\'ve built:', card: 'projects', chips: [{ label: 'Skills', action: 'skills' }, { label: 'Book a call', action: 'book' }] },
   location: { text: `I'm based in ${baseLocation} and open to relocating for the right role.`, chips: [{ label: 'Availability', action: 'availability' }, { label: 'Book a call', action: 'book' }] },
-  availability: { text: 'I\'m completing my M.Eng in Cybersecurity at UMD (expected December 2026) and I\'m open to full-time roles as a Security Engineer, Penetration Tester, SOC Analyst, Cloud Security or DevSecOps Engineer, plus AppSec, vulnerability management and incident response. Happy to talk through start dates on a call.', chips: [{ label: 'Book a call', action: 'book' }, { label: 'View resume', action: 'resume' }] },
+  availability: { text: 'I recently completed my M.Eng in Cybersecurity at UMD (December 2026) and I\'m open to full-time roles as a Security Engineer, Penetration Tester, SOC Analyst, Cloud Security or DevSecOps Engineer, plus AppSec, vulnerability management and incident response. Happy to talk through start dates on a call.', chips: [{ label: 'Book a call', action: 'book' }, { label: 'View resume', action: 'resume' }] },
   certs: { text: '• Certified Professional Penetration Tester (eCPPT)\n• Google Cybersecurity Professional Certificate\n• CompTIA Security+ (in progress)\n• AWS Certified Security – Specialty (in progress)', chips: [{ label: 'Skills', action: 'skills' }, { label: 'View resume', action: 'resume' }] },
   salary: { text: 'I\'d love to discuss compensation on a quick call so we can talk about the full role.', chips: [{ label: 'Book a call', action: 'book' }, { label: 'Email me', action: 'email' }] },
   auth: { text: 'Happy to go over work authorization details directly. A quick call or email is the fastest way.', chips: [{ label: 'Book a call', action: 'book' }, { label: 'Email me', action: 'email' }] },
@@ -1199,7 +1200,7 @@ function ProfileVisual() {
           <div className="pv-floor" />
           <span className="pv-ver">SEC · ENG</span>
         </div>
-        <img className="pv-pop" src={portraitFront} alt={fullName} draggable={false} />
+        <img className="pv-pop" src={newPhoto} alt={fullName} draggable={false} />
         <div className="pv-beam" />
       </div>
       <div className="pv-meta">
@@ -1663,7 +1664,7 @@ export default function Home() {
             <div className="rq-wrap">
               <button className="rec-quick" onClick={() => setRecOpen(true)} aria-label="Hiring? Open the 30-second recruiter summary"><span className="rq-ic"><FileText size={16} /><i className="rq-dot" /></span><span className="rq-t"><b>Hiring? See everything</b><small>Resume · skills · availability</small></span><span className="rq-go"><ArrowRight size={14} /></span></button>
               <div className="rq-peek" aria-hidden="true">
-                <div className="rq-ph"><i />Open to work<span>Graduating Dec 2026</span></div>
+                <div className="rq-ph"><i />Open to work<span>M.Eng graduate · Dec 2026</span></div>
                 <dl>
                   <div><dt>Roles</dt><dd>Security Eng · Pentest · SOC · Cloud · DevSecOps</dd></div>
                   <div><dt>Experience</dt><dd>2 yrs full-time · Security Engineer at Cognizant</dd></div>
@@ -1692,7 +1693,7 @@ export default function Home() {
           <div className="snap-in reveal">
             <div><small><ShieldCheck />Target roles</small><b>Security Eng · Pentest · SOC · Cloud · DevSecOps</b></div>
             <div><small><Award />Experience</small><b>2 years full-time security engineering</b></div>
-            <div><small><FileText />Education</small><b>M.Eng Cybersecurity, UMD<em>Graduating Dec 2026</em></b></div>
+            <div><small><FileText />Education</small><b>M.Eng Cybersecurity, UMD<em>Graduated Dec 2026</em></b></div>
             <div><small><MapPin />Location</small><b>{baseLocation}<em>Open to relocation</em></b></div>
             <div className="clock"><small><Clock />My local time</small><b>{now ? homeTime(now, true) : '--:--'} ET<em>{now ? replyStatus(now).split(' · ')[0] : ''}</em></b></div>
             <div className="snap-act">
@@ -1709,14 +1710,14 @@ export default function Home() {
         <div className="wrap about">
           <div className="pv-modes-wrap reveal">
             {aboutMode === 'photo' && <ProfileVisual />}
-            {aboutMode === 'badge' && <HoloBadge img={portraitFront} name={fullName} li={linkedinUrl} />}
-            {aboutMode === 'particles' && <div className="pv-part"><ParticlePortrait img={portraitFront} /><span className="g3d-hint">Move your mouse over me</span></div>}
+            {aboutMode === 'badge' && <HoloBadge img={newPhoto} name={fullName} li={linkedinUrl} />}
+            {aboutMode === 'particles' && <div className="pv-part"><ParticlePortrait img={newPhoto} /><span className="g3d-hint">Move your mouse over me</span></div>}
             <div className="pv-modes" role="tablist" aria-label="Portrait style">{(['photo', 'badge', 'particles'] as const).map(m => <button key={m} role="tab" aria-selected={aboutMode === m} className={aboutMode === m ? 'on' : ''} onClick={() => setAboutMode(m)}>{m === 'photo' ? 'Photo' : m === 'badge' ? 'ID badge' : 'Particles'}</button>)}</div>
           </div>
           <div className="reveal">
             <div className="sh-tag"><span className="sh-n">01</span>About me</div>
             <h2>Hello, I&apos;m<br /><em>{fullName}</em></h2>
-            <div className="now-line"><span className="pd" />Currently completing my M.Eng in Cybersecurity at UMD and working toward CompTIA Security+ and AWS Certified Security – Specialty</div>
+            <div className="now-line"><span className="pd" />M.Eng in Cybersecurity from UMD (Dec 2026), now working toward CompTIA Security+ and AWS Certified Security – Specialty</div>
             <p className="big">A security and penetration testing engineer who breaks systems to make them stronger.</p>
             <p>I started on the offensive side as a research assistant: <b>web application and network security research, OWASP Top 10 testing and reconnaissance</b> with Burp Suite, Nessus, Nmap and Wireshark. At Cognizant I added the defensive side, <b>investigating Splunk and ELK alerts in SOC workflows</b>, analyzing IOCs and network traffic, and mapping activity to MITRE ATT&amp;CK.</p>
             <p>Today I bring that together with <b>cloud security</b> across AWS, EKS and Kubernetes, <b>DevSecOps automation</b> in CI/CD, and <b>security automation</b> in Python and PowerShell, including an event-driven security monitoring pipeline on AWS. I&apos;m based in <b>{baseLocation}</b> and <b>open to relocation</b>.</p>
@@ -1919,7 +1920,7 @@ export default function Home() {
           </div>
           <div className="edu reveal" id="education">
             <div><h3>University of Maryland, College Park</h3><p>Master of Engineering · Cybersecurity</p><span>Coursework and projects in penetration testing, Linux administration, cloud infrastructure and digital forensics.</span></div>
-            <div className="d">Expected December 2026</div>
+            <div className="d">Graduated December 2026</div>
           </div>
           <div className="edu reveal">
             <div><h3>Guru Nanak Institutions Technical Campus</h3><p>Bachelor of Technology · Computer Science (Cybersecurity)</p><span>Hyderabad, India</span></div>
@@ -1968,7 +1969,7 @@ export default function Home() {
         <div className="wrap"><Rating /></div>
       </section>
 
-      {recOpen && <RecruiterMode name={fullName} title="Security Engineer" location={baseLocation} roles={openRoles} jobs={experience} projects={projects} certs={certifications} edu={['M.Eng Cybersecurity · University of Maryland, College Park · Expected Dec 2026', 'B.Tech Computer Science (Cybersecurity) · Guru Nanak Institutions Technical Campus · May 2023']} skills={['Splunk', 'Elastic Stack (ELK)', 'Nessus', 'Nmap', 'Burp Suite', 'Metasploit', 'MITRE ATT&CK', 'AWS', 'Kubernetes', 'Docker', 'Terraform', 'GitHub Actions', 'Python', 'PowerShell']} email={email} linkedin={linkedinUrl} onClose={() => setRecOpen(false)} onBook={openSchedule} onResume={() => setResumeOpen(true)} />}
+      {recOpen && <RecruiterMode name={fullName} title="Security Engineer" location={baseLocation} roles={openRoles} jobs={experience} projects={projects} certs={certifications} edu={['M.Eng Cybersecurity · University of Maryland, College Park · Dec 2026', 'B.Tech Computer Science (Cybersecurity) · Guru Nanak Institutions Technical Campus · May 2023']} skills={['Splunk', 'Elastic Stack (ELK)', 'Nessus', 'Nmap', 'Burp Suite', 'Metasploit', 'MITRE ATT&CK', 'AWS', 'Kubernetes', 'Docker', 'Terraform', 'GitHub Actions', 'Python', 'PowerShell']} email={email} linkedin={linkedinUrl} onClose={() => setRecOpen(false)} onBook={openSchedule} onResume={() => setResumeOpen(true)} />}
 
       <footer>
         <div className="wrap">
